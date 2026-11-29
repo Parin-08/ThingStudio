@@ -15,7 +15,6 @@ Size is a rough guess: **S** = a session or two, **M** = several sessions, **L**
 
 | Initiative | Where it stands | Size left | Waiting on | Doc |
 |---|---|---|---|---|
-| **Home Assistant integration** (Extras) | Phase 1 mostly done: spec v1.1, `ts_ha`, all six entity nodes, example flow, part of the C3 hardware pass. Open: 1.6 shared hook code, 1.7 tests, the rest of 1.9 (restarts, rename, heap, Freenove S3), 1.10 node pages. Then Phase S (native API spike), 2 (first install), 3–4 (inbound). | M | Run from the Extras project, not here | Extras `docs/working-notes/home-assistant-implementation-plan.md` |
 | **Remote displays** | Provisional design and principles decided (2026-11-06). There's a spike branch (`remote-display-spike`), but no results note on `main`. MVP or post-MVP is to be decided from the spike results. | L | Spike results, then the decision session (9 questions) | `remote-display-scoping.md`, `remote-display-spike-briefing.md`, `decisions/remote-display.md` |
 | **Firmware release pipeline** | Step 1 (CI builds) and step 2 (`firmware/bench.py`) built. Step 3 (Release attaches the CI images instead of `publish.sh`) not built per the doc, though `416f886` moved the demo mirror to CI images. Check before starting. | S | Nothing | `firmware-pipeline-scoping.md` |
 | **Device performance bench** | Kit and Pico logic analyser written (2026-11-14). Next: run it on the VM with USB passthrough (S3, Pico W, C3), then the flow suite and a results note. | S–M | Hardware time | `device-performance-bench-brief.md` |
@@ -24,6 +23,8 @@ Size is a rough guess: **S** = a session or two, **M** = several sessions, **L**
 
 | Initiative | What it is | Size | Waiting on | Doc |
 |---|---|---|---|---|
+| **Home Assistant into core** | Decided 2026-11-29: the seven HA nodes become core packages, `ts_ha` a built-in library (option B); copied from the Extras bundle, which stays frozen. Brief covers the file map, hooks, runtime bump, firmware images, docs, tests, then the rest of the hardware pass (restarts, rename, start/restore, Freenove S3, a fresh board). | M | D1–D6 in the brief (spec home, `o.sw`/`dev.sw`, runtime bump, type ids, palette group, demo) | `home-assistant-into-core-briefing.md`, `decisions/home-assistant.md` |
+| **Your own custom nodes in ThingStudio Web** | Pick your ThingStudio folder once (File System Access); custom nodes, bundles and libraries load and deploy as in the App. One TS implementation of the folder rules (bundle scan and library catalog) shared by Web and the CLI, gated by the existing spec vectors; no interface change. | S–M | Q1–Q4 in the doc (Q1: retire the backend's Python copy of the rules) | `web-custom-nodes-scoping.md` |
 | **Core repo split + `main.ts` refactor** | Split `main.ts` (4,017 lines) into modules. Move the WASM tools and `pocs/` out, then firmware, then the device runtime, each behind `interfaces/` specs, its own CI, and releases. | M (`main.ts`), L (whole split) | 7 decisions | `core-repo-split-scoping.md` *(project)* |
 | **App launcher** (macOS menu bar, Windows tray) | Double-click ThingStudio App: a supervisor plus tray icon, a DMG on macOS, an installer on Windows, Start at login. Rest of the shape decided 2026-11-25. | M–L | Windows install route (recommendation: Inno Setup installer); the macOS toolkit after a spike | `app-launcher-scoping.md` *(project)* |
 | **Your own frozen image** (user libraries part B) | `build.sh --libraries <dir>` freezes a user's libraries, indexed so Deploy sends nothing; named `user-…`, never publishable. Part A (sending your own libraries) shipped in 0.14.0. | S–M | Image naming (question 5) | `user-libraries-and-frozen-builds-scoping.md` |
@@ -42,13 +43,14 @@ Size is a rough guess: **S** = a session or two, **M** = several sessions, **L**
 | **À la carte images** | Pick components from a curated menu and get a custom MicroPython + ThingStudio image, for RAM and flash. | Frozen image (above), firmware pipeline | `a-la-carte-images-scoping.md` |
 | **Pi + Pico appliance** | Node-RED on a Pi for the heavy work, ThingStudio on a Pico for pins and timing: "flow programming all the way down". | HA, à la carte | `pi-plus-pico-appliance-scoping.md` |
 | **Visitor camera and annunciator** | Mike's personal project; a possible first use for the Pi + Pico appliance. | Pi + Pico | `visitor-camera-annunciator-scoping.md` |
-| **CYD wall panel for Home Assistant** | Kept separate and later (HA decision 2). | HA phase 1, GUI | HA implementation plan |
+| **CYD wall panel for Home Assistant** | Kept separate and later (HA decision 2). | HA into core, GUI | HA implementation plan |
 | **Native phone app** | DNS-SD discovery, BLE transport, QR pairing. | Remote displays | `remote-display-scoping.md` "Later" |
 
 ## Parked investigations
 
 | What | State | Doc |
 |---|---|---|
+| Curated custom nodes in ThingStudio Web | Scoped 2026-11-28 with HA as the first set; parked 2026-11-29 when HA moved into core. Its bundled-source idea is the route if Web ever needs a curated set without a user folder. | `web-curated-custom-nodes-scoping.md` *(project)* |
 | ESP32-S3 USB serial "large messages mangled" | Not reproduced (2026-11-07); output clean unless DTR is held low. Start here if it comes back. | `s3-usb-serial-mangling-investigation.md` *(project)* |
 
 ## Shipped recently (move rows here, then drop them after a release or two)

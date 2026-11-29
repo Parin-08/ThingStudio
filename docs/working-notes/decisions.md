@@ -361,3 +361,9 @@ page is the first client, not the only one (transport-neutral spec; BLE and nati
 are a format AIs write and humans audit, the lesson taken from the 2015 ThingStudio. Screen-size agnostic; editor
 QR discovery; own WebSocket code; explicit web-server config node; spike before the MVP call (2026-11-06). 5 entries:
 `docs/working-notes/decisions/remote-display.md`.
+
+## Home Assistant
+
+HA entities become nodes (2026-11-12); first built as Extras custom nodes (2026-11-25); then part of core as
+TypeScript core packages with `ts_ha` as a built-in library, option B over a built-in bundle folder (2026-11-29);
+the Extras bundle kept, frozen (2026-11-29). 4 entries: `docs/working-notes/decisions/home-assistant.md`.
