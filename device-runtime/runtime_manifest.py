@@ -68,6 +68,9 @@ DEPENDENCIES: list[dict] = [
     # Thingstudio's shared MQTT client (2026-10-19): one client per broker, per-node subscription registry, and
     # reconnection/resubscribe for the mqtt_publish/mqtt_subscribe packages.
     {"name": "ts_mqtt", "files": [("thingstudio_mqtt/ts_mqtt.py", "ts_mqtt.py")], "requires": ["mqtt_as"]},
+    # Thingstudio's Home Assistant MQTT discovery library (2026-11-29, Home Assistant into core): one module shared by
+    # the ha_* packages. It never imports ts_mqtt -- ha_device hands it the flow's client -- so no `requires`.
+    {"name": "ts_ha", "files": [("thingstudio_ha/ts_ha.py", "ts_ha.py")], "requires": []},
     # Thingstudio's shared HTTP server (2026-10-20): one server per port for the http_in package, with per-node
     # queues and the compile-time route table.
     {"name": "ts_http_server", "files": [("thingstudio_http/ts_http_server.py", "ts_http_server.py")], "requires": []},

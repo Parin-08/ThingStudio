@@ -644,3 +644,21 @@ fresh deploy, 18 KB after two more), and WiFi takes the most of it. Removing eve
 the flow never starts the WiFi radio, let Bluetooth start, after a hard reset. On a classic ESP32 without PSRAM, a
 GUI flow gets one radio, not both. Not yet in the user docs: a line in `custom-firmware.md`'s "Memory and the board"
 or the ble node page would save a tester the same deploy failure.
+
+## A second `asyncio.run()` after `cancel_running()` segfaults the unix port, 2026-11-29
+
+Writing `device-runtime/test/test_ts_ha.py`, the obvious shape for "a fresh deploy before each test" was
+`asyncio.run(runtime.cancel_running())` and then the scenario in a second `asyncio.run(...)`. That crashes with
+SIGSEGV, deterministically, the moment the second run creates a task (`asyncio.create_task`): unix port v1.29.0
+(`0fd6c57`), any `-X heapsize`, and only when the two runs are in one process -- the same sequence as a standalone
+script ran fine, which cost an hour. Running the teardown inside the test's own loop fixes it:
+
+```python
+async def scenario():
+    await runtime.cancel_running()
+    ...
+asyncio.run(scenario())
+```
+
+So: one `asyncio.run` per test, and `await runtime.cancel_running()` from inside it. `test_ts_ble.py` already
+follows the safe shape from the other direction -- its `_redeploy()` runs after each scenario, not before.
