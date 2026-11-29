@@ -119,6 +119,13 @@ export type NodeKind =
   | "gui_trend"
   | "journal"
   | "ntp"
+  | "ha_device"
+  | "ha_sensor"
+  | "ha_binary_sensor"
+  | "ha_switch"
+  | "ha_number"
+  | "ha_select"
+  | "ha_button"
   | "ble_scan"
   | "ble_advertise"
   | "ble_characteristic_in"
@@ -133,7 +140,7 @@ export type NodeKind =
   | "gui_navigator"
   | "gui_modal";
 
-export const DEFAULT_NODE_GROUPS = ["general", "network", "hardware", "GUI"] as const;
+export const DEFAULT_NODE_GROUPS = ["general", "network", "home assistant", "hardware", "GUI"] as const;
 
 export interface KindStyle {
   color: string;

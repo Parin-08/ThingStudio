@@ -130,6 +130,14 @@ nav:
           - ble notify: nodes/ble-notify.md
           - BLE config: nodes/ble.md
           - BLE peer: nodes/ble-peer.md
+      - Home Assistant:
+          - ha device: nodes/ha-device.md
+          - ha sensor: nodes/ha-sensor.md
+          - ha binary sensor: nodes/ha-binary-sensor.md
+          - ha switch: nodes/ha-switch.md
+          - ha number: nodes/ha-number.md
+          - ha select: nodes/ha-select.md
+          - ha button: nodes/ha-button.md
       - Hardware:
           - interrupt: nodes/interrupt.md
           - eswitch: nodes/eswitch.md

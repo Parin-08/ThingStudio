@@ -104,6 +104,21 @@ These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C
 The board's Bluetooth name is set once, in the [BLE config](ble.md). The devices the board connects to are
 [BLE peers](ble-peer.md).
 
+## Home Assistant
+
+These nodes make the board a [Home Assistant](../home-assistant.md) device over MQTT. Every flow needs one
+`ha device`; the entity nodes appear under it.
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [ha device](ha-device.md) | source | Makes the board a Home Assistant device, and sends Home Assistant's own status. |
+| [ha sensor](ha-sensor.md) | sink | Shows a number or text as a sensor. |
+| [ha binary sensor](ha-binary-sensor.md) | sink | Shows on or off as a sensor. |
+| [ha switch](ha-switch.md) | sink | A switch: commands out, the real state back in. |
+| [ha number](ha-number.md) | sink | A number: the value out, the real value back in. |
+| [ha select](ha-select.md) | sink | A list of options: the chosen one out, the current one back in. |
+| [ha button](ha-button.md) | source | A button: a message for each press. |
+
 ## Hardware
 
 Pin numbers are checked against your board before a deploy. See [boards and processors](../boards.md).
