@@ -366,4 +366,6 @@ QR discovery; own WebSocket code; explicit web-server config node; spike before 
 
 HA entities become nodes (2026-11-12); first built as Extras custom nodes (2026-11-25); then part of core as
 TypeScript core packages with `ts_ha` as a built-in library, option B over a built-in bundle folder (2026-11-29);
-the Extras bundle kept, frozen (2026-11-29). 4 entries: `docs/working-notes/decisions/home-assistant.md`.
+the Extras bundle kept, frozen (2026-11-29); built as `thingstudio/ha_*` with the spec in `interfaces/home-assistant/`,
+runtime 16.0.0, D2 (discovery versions) and D6 (online demo) left open (2026-11-29). 5 entries:
+`docs/working-notes/decisions/home-assistant.md`.

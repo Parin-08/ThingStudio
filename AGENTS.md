@@ -362,7 +362,7 @@ existing file.
 
 ## ThingStudioExtras is a user of ThingStudio (Mike, 2026-11-25)
 
-`mkarliner/ThingStudioExtras` (optional custom-node bundles, Home Assistant first) is a separate project that works
+`mkarliner/ThingStudioExtras` (optional custom-node bundles) is a separate project that works
 from the user guide and an installed ThingStudio only, to dogfood both. It asks for core changes through requests:
 a pull request against `docs/user-guide/` for docs, an issue for behaviour (Extras `docs/core-requests/`). So a
 change that affects custom-node authors (descriptor fields, compile hooks, libraries and bundles, `ts_mqtt`,

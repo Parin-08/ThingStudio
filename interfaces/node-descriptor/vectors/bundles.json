@@ -4,16 +4,16 @@
     "tree": {
       "custom-nodes/doubler.node.json": "@node:transform",
       "custom-nodes/doubler.node.py": "@py:transform",
-      "custom-nodes/home-assistant/README.md": "ignored",
-      "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink",
-      "custom-nodes/home-assistant/ha_device.node.json": "@node:source",
-      "custom-nodes/home-assistant/ha_device.node.py": "@py:source",
-      "custom-nodes/home-assistant/lib/ts_ha.py": "import ts_mqtt\n"
+      "custom-nodes/garden/README.md": "ignored",
+      "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/garden/soil_sensor.node.py": "@py:sink",
+      "custom-nodes/garden/soil_reader.node.json": "@node:source",
+      "custom-nodes/garden/soil_reader.node.py": "@py:source",
+      "custom-nodes/garden/lib/soil.py": "import ts_mqtt\n"
     },
     "expect": {
-      "packages": ["doubler", "ha_device", "ha_sensor"],
-      "libraries": [{ "name": "ts_ha", "files": [["ts_ha.py", "ts_ha.py"]], "requires": ["ts_mqtt"], "origin": "bundle:home-assistant" }],
+      "packages": ["doubler", "soil_reader", "soil_sensor"],
+      "libraries": [{ "name": "soil", "files": [["soil.py", "soil.py"]], "requires": ["ts_mqtt"], "origin": "bundle:garden" }],
       "refused": [],
       "skippedBundles": []
     }
@@ -38,59 +38,59 @@
   {
     "name": "bundle-package-name-taken",
     "tree": {
-      "custom-nodes/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/ha_sensor.node.py": "@py:sink",
-      "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink",
-      "custom-nodes/home-assistant/ha_switch.node.json": "@node:sink",
-      "custom-nodes/home-assistant/ha_switch.node.py": "@py:sink"
+      "custom-nodes/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/soil_sensor.node.py": "@py:sink",
+      "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/garden/soil_sensor.node.py": "@py:sink",
+      "custom-nodes/garden/soil_switch.node.json": "@node:sink",
+      "custom-nodes/garden/soil_switch.node.py": "@py:sink"
     },
     "expect": {
-      "packages": ["ha_sensor"],
+      "packages": ["soil_sensor"],
       "libraries": [],
       "refused": [],
-      "skippedBundles": [{ "bundle": "home-assistant", "contains": "ha_sensor" }]
+      "skippedBundles": [{ "bundle": "garden", "contains": "soil_sensor" }]
     }
   },
   {
     "name": "two-bundles-same-library",
     "tree": {
-      "custom-nodes/ha-fork/x.node.json": "@node:sink",
-      "custom-nodes/ha-fork/x.node.py": "@py:sink",
-      "custom-nodes/ha-fork/lib/ts_ha.py": "x = 1\n",
-      "custom-nodes/home-assistant/y.node.json": "@node:sink",
-      "custom-nodes/home-assistant/y.node.py": "@py:sink",
-      "custom-nodes/home-assistant/lib/ts_ha.py": "x = 2\n"
+      "custom-nodes/garden-fork/x.node.json": "@node:sink",
+      "custom-nodes/garden-fork/x.node.py": "@py:sink",
+      "custom-nodes/garden-fork/lib/soil.py": "x = 1\n",
+      "custom-nodes/garden/y.node.json": "@node:sink",
+      "custom-nodes/garden/y.node.py": "@py:sink",
+      "custom-nodes/garden/lib/soil.py": "x = 2\n"
     },
     "expect": {
       "packages": [],
       "libraries": [],
       "refused": [
-        { "library": "ts_ha", "origin": "bundle:ha-fork", "contains": "bundle:home-assistant" },
-        { "library": "ts_ha", "origin": "bundle:home-assistant", "contains": "bundle:ha-fork" }
+        { "library": "soil", "origin": "bundle:garden-fork", "contains": "bundle:garden" },
+        { "library": "soil", "origin": "bundle:garden", "contains": "bundle:garden-fork" }
       ],
       "skippedBundles": [
-        { "bundle": "ha-fork", "contains": "ts_ha" },
-        { "bundle": "home-assistant", "contains": "ts_ha" }
+        { "bundle": "garden-fork", "contains": "soil" },
+        { "bundle": "garden", "contains": "soil" }
       ]
     }
   },
   {
     "name": "ignored-subfolders-and-no-nesting",
     "tree": {
-      "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink",
-      "custom-nodes/home-assistant/examples/demo.flow.json": "{}",
-      "custom-nodes/home-assistant/examples/extra.node.json": "@node:sink",
-      "custom-nodes/home-assistant/examples/extra.node.py": "@py:sink",
-      "custom-nodes/home-assistant/nested/inner.node.json": "@node:sink",
-      "custom-nodes/home-assistant/nested/inner.node.py": "@py:sink",
+      "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/garden/soil_sensor.node.py": "@py:sink",
+      "custom-nodes/garden/examples/demo.flow.json": "{}",
+      "custom-nodes/garden/examples/extra.node.json": "@node:sink",
+      "custom-nodes/garden/examples/extra.node.py": "@py:sink",
+      "custom-nodes/garden/nested/inner.node.json": "@node:sink",
+      "custom-nodes/garden/nested/inner.node.py": "@py:sink",
       "custom-nodes/_drafts/draft.node.json": "@node:sink",
       "custom-nodes/_drafts/draft.node.py": "@py:sink",
       "custom-nodes/.git/config": "ignored"
     },
     "expect": {
-      "packages": ["ha_sensor"],
+      "packages": ["soil_sensor"],
       "libraries": [],
       "refused": [],
       "skippedBundles": []
@@ -99,14 +99,14 @@
   {
     "name": "bad-bundle-name",
     "tree": {
-      "custom-nodes/Home Assistant/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/Home Assistant/ha_sensor.node.py": "@py:sink"
+      "custom-nodes/My Nodes/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/My Nodes/soil_sensor.node.py": "@py:sink"
     },
     "expect": {
       "packages": [],
       "libraries": [],
       "refused": [],
-      "skippedBundles": [{ "bundle": "Home Assistant", "contains": "name" }]
+      "skippedBundles": [{ "bundle": "My Nodes", "contains": "name" }]
     }
   },
   {

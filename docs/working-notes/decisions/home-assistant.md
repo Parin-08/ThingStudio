@@ -15,3 +15,12 @@ Status: decision, started 2026-11-29. Earlier history lives in ThingStudioExtras
 - **2026-11-29 — The Extras HA bundle stays, frozen (Mike).** `ThingStudioExtras/home-assistant/` is kept as it is,
   not developed further and not removed: a reference copy in custom-node form, and a real bundle for the Web
   custom-nodes work (`web-custom-nodes-scoping.md`). New HA work happens in core.
+- **2026-11-29 — How it was cut, as built on `home-assistant-core`.** Applied as proposed: the HA spec lives in
+  `interfaces/home-assistant/` (D1); the type ids are `thingstudio/ha_*` with no alias for the bundle's `ha/*` (D4);
+  the palette group is "home assistant", ordered after "network" in `DEFAULT_NODE_GROUPS` (D5); the runtime goes to
+  16.0.0, by the 10.0.0 precedent for new nodes with a vendored flow dependency (D3). Open: **D2** — discovery's
+  `o.sw`/`dev.sw` are still the bundle's (`o.sw` = `ts_ha`'s `BUNDLE_VERSION` "0.1.0", `dev.sw` omitted); changing
+  them is a SPEC §4 change needing Mike's wording. **D6** — the online demo's Examples menu is unchanged. The
+  library-format and node-descriptor vectors that used a `home-assistant` bundle as their example now use a
+  `garden`/`soil` one, since `ts_ha` is a built-in name and the bundle vectors would otherwise assert the opposite of
+  library-format SPEC §4.

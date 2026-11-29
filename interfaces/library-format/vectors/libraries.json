@@ -104,18 +104,18 @@
   {
     "name": "clash-between-user-sources",
     "tree": {
-      "libraries/ts_ha.py": "x = 1\n",
-      "custom-nodes/home-assistant/lib/ts_ha.py": "x = 2\n",
-      "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-      "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink"
+      "libraries/soil.py": "x = 1\n",
+      "custom-nodes/garden/lib/soil.py": "x = 2\n",
+      "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+      "custom-nodes/garden/soil_sensor.node.py": "@py:sink"
     },
     "expect": {
       "libraries": [],
       "refused": [
-        { "library": "ts_ha", "origin": "libraries", "contains": "bundle:home-assistant" },
-        { "library": "ts_ha", "origin": "bundle:home-assistant", "contains": "libraries" }
+        { "library": "soil", "origin": "libraries", "contains": "bundle:garden" },
+        { "library": "soil", "origin": "bundle:garden", "contains": "libraries" }
       ],
-      "skippedBundles": [{ "bundle": "home-assistant", "contains": "ts_ha" }],
+      "skippedBundles": [{ "bundle": "garden", "contains": "soil" }],
       "packages": []
     }
   },

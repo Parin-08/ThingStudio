@@ -452,6 +452,21 @@ ThingStudioMarketing repo, not here.
   so); packaging item 7 must ship a signed app with `NSLocalNetworkUsageDescription`.
   `wifi-transport-scoping.md`, `learnings/backend-security-research.md`.
 
+## Home Assistant
+
+- **[P2] The HA hardware pass, from a build of `home-assistant-core`.** The Extras bundle's plan step 1.9 was partly
+  done on the kitchen-sink C3 (every entity both ways, unplugging shows unavailable, heap figures recorded). Still to
+  do: start/restore values after a redeploy and a reboot, the Freenove S3 flow, `starter-ha` on a fresh board, HA and
+  broker restarts, renaming the board, deleting a node, and the Phase 2 newcomer checks. Detail:
+  `docs/working-notes/home-assistant/implementation-plan.md` and `continuation-briefing.md` in the same folder.
+- **[P3] Discovery's `o.sw` and `dev.sw` (decision D2, a SPEC §4 change).** The message still advertises the
+  bundle's version (`o.sw` = `ts_ha`'s `BUNDLE_VERSION`, "0.1.0") and leaves `dev.sw` out. Proposal: `o.sw` = the
+  ThingStudio release, `dev.sw` = the device runtime version, read the way core owns. Needs Mike's wording before
+  the spec changes; it also answers Extras core request #25.
+- **[P5] Extras' core requests about HA.** #26 (`--describe` ignores custom nodes) is moot now that the nodes are
+  core. Extras' `docs/core-requests/` rows still need marking superseded; Extras is frozen, so that is Mike's call
+  rather than a change from here.
+
 ## Docs / process
 
 - **Not settled: how an installed copy surfaces these flows.** Browsing to the install folder and File → Open…
