@@ -1,8 +1,8 @@
 // File -> Open Recent's list logic (flow-file/recent-files.ts, 2026-10-17). The IndexedDB wrapper and the
 // file handles themselves are browser-only; this covers ordering, de-duplication and the cap.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { addRecent, MAX_RECENT, removeRecent, type RecentFile } from "../src/flow-file/recent-files.js";
-import type { FlowFileHandle } from "../src/flow-file/file-io.js";
+import { ensurePermission, HANDLE_CHECK_MS, StaleHandleError, type FlowFileHandle } from "../src/flow-file/file-io.js";
 
 /** A stand-in handle: two handles with the same path are the same file, as isSameEntry reports. */
 function handle(path: string): FlowFileHandle {
@@ -52,5 +52,37 @@ describe("recent files", () => {
     const bad = { ...handle("/a.flow.json"), isSameEntry: async () => { throw new Error("gone"); } } as FlowFileHandle;
     const list = await addRecent([{ handle: bad, name: "a.flow.json", flowName: "", at: 0 }], entry("/a.flow.json"));
     expect(list).toHaveLength(2);
+  });
+
+  it("doesn't hang on stored handles that never answer (Chrome 158, 2026-11-29)", async () => {
+    vi.useFakeTimers();
+    try {
+      const stuck = (path: string) =>
+        ({ ...handle(path), isSameEntry: () => new Promise<boolean>(() => {}) }) as FlowFileHandle;
+      const old = ["/a.flow.json", "/b.flow.json", "/c.flow.json"].map((p) => ({ handle: stuck(p), name: p, flowName: "", at: 0 }));
+      const pending = addRecent(old, entry("/new.flow.json"));
+      await vi.advanceTimersByTimeAsync(HANDLE_CHECK_MS); // all checked together: one time limit, not three
+      const list = await pending;
+      expect(list.map((r) => r.name)).toEqual(["new.flow.json", "/a.flow.json", "/b.flow.json", "/c.flow.json"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("calls a handle whose permission check never answers stale, so Open Recent can drop it", async () => {
+    vi.useFakeTimers();
+    try {
+      const stuck = {
+        ...handle("/a.flow.json"),
+        queryPermission: () => new Promise<PermissionState>(() => {}),
+        requestPermission: async () => "granted" as PermissionState,
+      } as FlowFileHandle;
+      const pending = ensurePermission(stuck, "read");
+      const check = expect(pending).rejects.toBeInstanceOf(StaleHandleError);
+      await vi.advanceTimersByTimeAsync(HANDLE_CHECK_MS);
+      await check;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

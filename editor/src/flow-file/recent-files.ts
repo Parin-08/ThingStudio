@@ -9,7 +9,7 @@
 // The list logic (addRecent/removeRecent) is pure and unit-tested; loadRecents/storeRecents are a thin
 // IndexedDB wrapper and fail soft -- a browser that blocks storage just has no recent files, nothing breaks.
 
-import type { FlowFileHandle } from "./file-io.js";
+import { HANDLE_CHECK_MS, withTimeout, type FlowFileHandle } from "./file-io.js";
 
 export const MAX_RECENT = 8;
 
@@ -27,7 +27,9 @@ async function sameFile(a: FlowFileHandle, b: FlowFileHandle): Promise<boolean> 
   if (a === b) return true;
   if (a.isSameEntry) {
     try {
-      return await a.isSameEntry(b);
+      // Time-limited: a stored handle that never answers (Chrome 158) counts as a different file, so it ages off
+      // the list instead of hanging every Open and Save.
+      return await withTimeout(a.isSameEntry(b), HANDLE_CHECK_MS, () => false);
     } catch {
       return false;
     }
@@ -37,16 +39,15 @@ async function sameFile(a: FlowFileHandle, b: FlowFileHandle): Promise<boolean> 
 
 /** The list with `entry` at the top: any older entry for the same file is dropped, and the list is capped. */
 export async function addRecent(list: readonly RecentFile[], entry: RecentFile, max = MAX_RECENT): Promise<RecentFile[]> {
-  const rest: RecentFile[] = [];
-  for (const r of list) if (!(await sameFile(r.handle, entry.handle))) rest.push(r);
-  return [entry, ...rest].slice(0, max);
+  // Checked together, not one after another: a handle that never answers costs one HANDLE_CHECK_MS, not one each.
+  const same = await Promise.all(list.map((r) => sameFile(r.handle, entry.handle)));
+  return [entry, ...list.filter((_, i) => !same[i])].slice(0, max);
 }
 
 /** The list without the entry for this file. */
 export async function removeRecent(list: readonly RecentFile[], handle: FlowFileHandle): Promise<RecentFile[]> {
-  const out: RecentFile[] = [];
-  for (const r of list) if (!(await sameFile(r.handle, handle))) out.push(r);
-  return out;
+  const same = await Promise.all(list.map((r) => sameFile(r.handle, handle)));
+  return list.filter((_, i) => !same[i]);
 }
 
 const DB_NAME = "thingstudio-editor";

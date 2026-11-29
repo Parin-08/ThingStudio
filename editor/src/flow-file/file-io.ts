@@ -77,6 +77,42 @@ export function supportsFileHandles(): boolean {
   return typeof w.showSaveFilePicker === "function" && typeof w.showOpenFilePicker === "function";
 }
 
+/** How long a handle's own check (queryPermission, isSameEntry) may take. These answer at once when they work;
+ * Chrome 158 (2026-11-29) left them pending forever on file handles stored before an update, which hung Open
+ * Recent and stopped the recent list updating. A user's answer to a permission prompt is not timed. */
+export const HANDLE_CHECK_MS = 2000;
+
+/** Thrown when a stored handle no longer answers (see HANDLE_CHECK_MS): the browser can't use it any more. */
+export class StaleHandleError extends Error {
+  constructor(name: string) {
+    super(`the browser no longer answers for its saved link to ${name}`);
+    this.name = "StaleHandleError";
+  }
+}
+
+/** `p`, or `onTimeout()` if it hasn't settled within `ms`. */
+export function withTimeout<T>(p: Promise<T>, ms: number, onTimeout: () => T): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      try {
+        resolve(onTimeout());
+      } catch (err) {
+        reject(err);
+      }
+    }, ms);
+    p.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err: unknown) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 /** Thrown when the browser refuses access to a file (the user said no, or the browser never asked). */
 export class FilePermissionError extends Error {
   constructor(name: string) {
@@ -89,7 +125,10 @@ export class FilePermissionError extends Error {
  * (a click or key press) to show the prompt; refused access is a FilePermissionError. */
 export async function ensurePermission(handle: FlowFileHandle, mode: PermissionMode): Promise<void> {
   if (!handle.queryPermission || !handle.requestPermission) return; // a handle that has no permission model
-  if ((await handle.queryPermission({ mode })) === "granted") return;
+  const state = await withTimeout(handle.queryPermission({ mode }), HANDLE_CHECK_MS, () => {
+    throw new StaleHandleError(handle.name);
+  });
+  if (state === "granted") return;
   if ((await handle.requestPermission({ mode })) !== "granted") throw new FilePermissionError(handle.name);
 }
 

@@ -704,13 +704,18 @@ function showCurrentFile(): void {
   label.title = currentFile ? `Save writes to ${currentFile.handle.name}. File → Save As… saves somewhere else.` : "";
 }
 
-/** Makes `ref` the flow's file and puts it at the top of the recent files. */
+/** Makes `ref` the flow's file and puts it at the top of the recent files. The list update runs on its own: an
+ * open or save never waits for it, so a browser that is slow (or stuck) checking old entries can't hold up the
+ * flow (Chrome 158, 2026-11-29: a stored handle that never answered stopped Open finishing and the list updating). */
 async function rememberFile(ref: FlowFileRef): Promise<void> {
   currentFile = ref;
   showCurrentFile();
-  recentFiles = await addRecent(recentFiles, { handle: ref.handle, name: ref.handle.name, flowName: currentFlowNameInput(), at: Date.now() });
-  await storeRecents(recentFiles);
-  renderRecentFiles();
+  const entry: RecentFile = { handle: ref.handle, name: ref.handle.name, flowName: currentFlowNameInput(), at: Date.now() };
+  void (async () => {
+    recentFiles = await addRecent(recentFiles, entry);
+    renderRecentFiles();
+    if (!(await storeRecents(recentFiles))) logLine("[recent files] this browser didn't save the recent list; it lasts until the page reloads", "");
+  })().catch((err: unknown) => logLine(`[recent files] couldn't update the list: ${err instanceof Error ? err.message : String(err)}`, "err"));
 }
 
 function renderRecentFiles(): void {
@@ -815,11 +820,12 @@ async function openRecentFile(r: RecentFile): Promise<void> {
     const { text, ref } = await readFlowFile(r.handle);
     await loadFlowText(text, ref);
   } catch (err) {
-    if (err instanceof Error && err.name === "NotFoundError") {
+    if (err instanceof Error && (err.name === "NotFoundError" || err.name === "StaleHandleError")) {
       recentFiles = await removeRecent(recentFiles, r.handle);
       await storeRecents(recentFiles);
       renderRecentFiles();
-      logLine(`[load failed] ${r.name} has moved or been deleted, so it's off the recent list. Use Open… to find it.`, "err");
+      const why = err.name === "NotFoundError" ? "has moved or been deleted" : "can't be opened from the list any more (the browser stopped answering for it)";
+      logLine(`[load failed] ${r.name} ${why}, so it's off the recent list. Use Open… to find it.`, "err");
       return;
     }
     logLine(`[load failed] ${fileErrorText(err, r.name)}`, "err");
@@ -1505,7 +1511,14 @@ const transportEvents: TransportEvents = {
       if (advice) logAdvice("[mqtt]", advice, "err");
     }
     if (message.type === "NODE_STATUS") handleNodeStatus(message.nodeId, message.state, message.text);
-    if (message.type === "HELLO") {
+    if (message.type === "HELLO" && inventoryHelloPending > 0) {
+      // The HELLO_REQUEST installFlowDependencies sends only to learn the board's libraries: state only, none of the connect-time
+      // lines, which would otherwise repeat on every Deploy.
+      lastHelloVersion = message.runtimeVersion;
+      lastHelloChipType = message.chipType;
+      lastHello = message;
+      boardDependencies = message.dependencies ? { ...message.dependencies } : null;
+    } else if (message.type === "HELLO") {
       if (message.safeMode) {
         logAdvice(
           "[safe mode]",
@@ -3031,6 +3044,10 @@ async function runFirmwareFlash(): Promise<void> {
     el("fwClose").textContent = "Close";
     el<HTMLButtonElement>("fwFlash").hidden = true;
     logLine(`[firmware] ${summary}`, "ok");
+    if (needsRuntimeInstall(flashedBuild, flashedName)) {
+      el("installRuntimeNextText").textContent = summary;
+      el<HTMLDialogElement>("installRuntimeNextDialog").showModal();
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     el("fwError").textContent = message;
@@ -3354,16 +3371,22 @@ async function installFlowDependencies(source: string): Promise<Record<string, s
   const required: Record<string, string> = {};
   for (const [name, c] of compiled) required[name] = c.hash;
 
-  // Without a known inventory, ask once: a board that's been running a while sent its HELLO long ago.
-  if (boardDependencies === null && lastHello === null) {
+  // Without a known inventory, ask the board (2026-11-29). Unknown after every deploy and every failed library
+  // install: only the board knows what it kept, because it keeps frozen libraries (runtime 11.1.1) and the
+  // editor can't tell those apart from /lib copies. Guessing ("only the last flow's libraries") made the editor
+  // re-send a custom image's frozen libraries on every flow change -- received while the old flow still held the
+  // heap (a classic-ESP32 MemoryError) and, once in /lib, loaded into RAM instead of run from flash.
+  if (boardDependencies === null) {
     try {
       const helloP = waitForMessage((m) => m.type === "HELLO", 3000);
       helloRequestsPending += 1;
+      inventoryHelloPending += 1;
       try {
         await transport.send({ type: "HELLO_REQUEST" });
         await helloP; // the HELLO handler sets boardDependencies
       } finally {
         helloRequestsPending -= 1;
+        inventoryHelloPending -= 1;
       }
     } catch {
       // No answer: send everything below.
