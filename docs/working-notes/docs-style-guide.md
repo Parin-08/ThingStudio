@@ -59,6 +59,8 @@ Flagged so far, each with neutral text in place until Mike writes his own:
   speaks to newcomers from other tools.
 - 2026-11-16 `getting-started.md`: step 7 in the opening list, "Tell us how it went, even if you didn't get to the
   end". The first invitation to report back, seen before anyone starts.
+- 2026-11-29 `home-assistant.md`: the opening paragraph. Why putting a board in Home Assistant is worth the setup,
+  before the steps start.
 
 Written by Mike, so settled text:
 

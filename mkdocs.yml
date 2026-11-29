@@ -94,6 +94,7 @@ nav:
       - Custom firmware: custom-firmware.md
       - Connecting over WiFi: wifi-connection.md
       - WiFi provisioning: wifi-provisioning.md
+  - Home Assistant: home-assistant.md
   - Node reference:
       - Overview: nodes/index.md
       - General:

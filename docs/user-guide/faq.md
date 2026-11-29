@@ -239,3 +239,21 @@ and displays also use, even if the next flow has no ble nodes. **Tools → Reset
 ## Why does my SPI screen stay blank when the pins are right?
 
 Some small panels, such as the 240x240 ST7789 on the uCompute boards, have no CS pin. Those usually need SPI mode 3. Set the display spi node's **SPI mode** to 3 and deploy again. See [display spi](nodes/display-spi.md).
+
+## Why do Home Assistant entities show as unknown after a deploy?
+
+Each entity shows unknown until the running flow reports a value, so Home Assistant doesn't keep showing the last
+flow's value as if it were current. Give the entity an **on start** value, or send it a value from the flow. See
+[Showing a value from the start](home-assistant.md#showing-a-value-from-the-start).
+
+## Why does compile fail with "over the 4 KB the board can build and send"?
+
+The discovery message that describes every entity to Home Assistant must be at most 4 KB. Compile names its size and
+the number of entities. Remove entities, shorten their names, or split them across two boards. See
+[Home Assistant](home-assistant.md#limits).
+
+## Why is my Home Assistant node or `ts_ha` refused as a built-in name?
+
+A folder from the old custom-node bundle is still in the `.thingstudio/custom-nodes/` folder. Delete
+`.thingstudio/custom-nodes/home-assistant/`; the nodes are built in now. See
+[Upgrading from the custom-node bundle](home-assistant.md#upgrading-from-the-custom-node-bundle).

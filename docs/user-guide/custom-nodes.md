@@ -500,11 +500,11 @@ Nodes that belong together, and the libraries they share, can go in one folder i
 
 ```
 custom-nodes/
-  home-assistant/
-    ha_sensor.node.json
-    ha_sensor.node.py
+  garden/
+    soil_sensor.node.json
+    soil_sensor.node.py
     lib/
-      ts_ha.py
+      soil.py
 ```
 
 Install a bundle by copying its folder in. Its nodes load like any others, and the modules in its `lib/` work like
