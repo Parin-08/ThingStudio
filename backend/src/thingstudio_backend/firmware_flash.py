@@ -535,6 +535,30 @@ def inspect_image(path: Path) -> str | None:
     return match.group(1) if match else None
 
 
+_ESP_IMAGE_MAGIC = 0xE9
+
+
+def is_merged_image(path: Path, family_address: int) -> bool:
+    """True when a local .bin is a merged image (bootloader + partition table + app, made by `esptool merge_bin`
+    from offset 0) for a family whose bootloader sits above 0: the file starts with `family_address` bytes of 0xFF
+    padding and the bootloader's image magic follows. Such a file goes at 0. Written at the family's address
+    instead, the padding lands where the chip looks for its bootloader and the board loops on "invalid header:
+    0xffffffff" -- what Thingstudio's own classic-ESP32 image did through the flash dialog (2026-11-29). A plain
+    bootloader-less app or a family whose bootloader is at 0 is never matched."""
+    if family_address <= 0 or path.suffix.lower() != ".bin":
+        return False
+    try:
+        with path.open("rb") as f:
+            head = f.read(family_address + 1)
+    except OSError:
+        return False
+    return (
+        len(head) == family_address + 1
+        and head[family_address] == _ESP_IMAGE_MAGIC
+        and head[:family_address] == b"\xff" * family_address
+    )
+
+
 def family_for_image_name(name: str | None, known: dict[str, Family]) -> str | None:
     """Match esptool's image type ("ESP32-S3") to a family id, by the family's id, chip id or label."""
     if not name:
@@ -714,15 +738,22 @@ class FirmwareJobs:
         if build_id:
             build, entry = build_version(effective_catalogue(self._store)[0], str(build_id), str(version or ""))
 
-        # An address the user typed wins, then the build's own (a merged image), then the family's.
+        # An address the user typed wins, then the build's own (a merged image), then 0 for a local file that is a
+        # merged image (is_merged_image), then the family's.
+        merged_local = False
         if address is None and build is not None:
             address = build.address
+        if address is None and image_override and family is not None and tool.name == "esptool":
+            merged_local = is_merged_image(Path(image_override), family.address)
+            if merged_local:
+                address = 0
         options = {
             "chip": family.chip if family else None,
             "address": address if address is not None else (family.address if family else 0),
             "baud": baud or _FLASH_BAUD,
             "noStub": bool(request.get("noStub")),
             "erase": request.get("erase") is not False,
+            "mergedImage": merged_local,
         }
 
         with self._lock:
@@ -772,6 +803,8 @@ class FirmwareJobs:
                     raise FirmwareError("download", f"no such image: {image}")
                 if tool.name == "uf2" and image.suffix.lower() != ".uf2":
                     raise FirmwareError("download", f"{image.name} is not a .uf2 — a mounted drive takes a .uf2")
+            if options.get("mergedImage"):
+                job.say(f"{image.name} is a merged image (bootloader included): writing it at 0x0")
             job.say(f"flashing {image.name} with {tool.name}")
             job.step = "flash"
             tool.run(job, options, job.target, image)

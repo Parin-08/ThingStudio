@@ -451,6 +451,39 @@ def test_a_local_file_is_written_at_the_family_address_after_an_override(store, 
     assert command(fake_tool, 1)[-2] == "0x0"
 
 
+def test_a_local_merged_image_is_written_at_0_not_the_family_address(store, tmp_path, fake_tool):
+    # 2026-11-29: Thingstudio's own classic-ESP32 image chosen as a local file went to 0x1000, putting its 4 KB of
+    # 0xFF padding where the bootloader belongs ("invalid header: 0xffffffff"). A merged file goes at 0.
+    image = tmp_path / "thingstudio-classic-esp32-15.2.1-dirty.bin"
+    image.write_bytes(b"\xff" * 0x1000 + bytes([0xE9]) + b"rest of the bootloader")
+    jobs = FirmwareJobs(store)
+    job = jobs.start({"target": {"kind": "serial", "value": "/dev/fake"}, "family": "esp32", "imagePath": str(image)})
+    settled(job)
+    assert job.state == "done", job.error
+    assert command(fake_tool)[-2] == "0x0"
+    # A typed address still wins.
+    settled(
+        jobs.start(
+            {"target": {"kind": "serial", "value": "/dev/fake"}, "family": "esp32", "imagePath": str(image), "address": 4096}
+        )
+    )
+    assert command(fake_tool, 1)[-2] == "0x1000"
+
+
+def test_only_padding_followed_by_the_image_magic_counts_as_merged(tmp_path):
+    def bin_file(name: str, data: bytes) -> Path:
+        path = tmp_path / name
+        path.write_bytes(data)
+        return path
+
+    assert firmware_flash.is_merged_image(bin_file("m.bin", b"\xff" * 0x1000 + b"\xe9xx"), 0x1000)
+    assert not firmware_flash.is_merged_image(bin_file("app.bin", b"\xe9" + b"\0" * 0x1100), 0x1000)  # bootloader/app
+    assert not firmware_flash.is_merged_image(bin_file("pad.bin", b"\xff" * 0x1000 + b"\0xx"), 0x1000)  # no magic
+    assert not firmware_flash.is_merged_image(bin_file("short.bin", b"\xff" * 100), 0x1000)
+    assert not firmware_flash.is_merged_image(bin_file("s3.bin", b"\xe9xx"), 0)  # bootloader at 0: nothing to fix
+    assert not firmware_flash.is_merged_image(tmp_path / "missing.bin", 0x1000)
+
+
 def test_a_merged_build_writes_at_its_own_address_not_the_familys(store, tmp_path, fake_tool, monkeypatch):
     # Thingstudio's classic-ESP32 image is one merged file (bootloader + partition table + app) written at 0,
     # while the esp32 family's own address is 0x1000. The build's address has to win.
