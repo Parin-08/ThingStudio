@@ -369,16 +369,13 @@ ThingStudioMarketing repo, not here.
   Getting MicroPython onto the board took most of the 27-minute run. Post-MVP on Mike's call: too many
   variants (BOOTSEL reports only a chip; ESP32 builds vary by PSRAM and USB mode). Revisit only if later
   newcomer runs still stall here after the docs fix.
-- **[P3]** **Custom node format parity with built-ins -- in progress.** The end state is the Node-RED model: a
-  node is one package (descriptor + device-side Python), built-ins shipped in a folder ahead of the user's,
-  same format. Remaining gaps: `credential`/`palette` field kinds, context parity (flow/compile context for
-  packages), capability parity (dynamic ports in the custom schema, multi-output sources, resource claims,
-  presets, native code), and built-ins-as-packages for the design/verification projects left (`touch_i2c`,
-  `display_spi`, `adc` and `wifi_gate` context queries). CLI custom-node loading is also open. The
-  compile-hook mechanism and all the network/GPIO package flips landed. **Next-session handoff:**
-  `node-format-parity-briefing.md`; roadmap and constraints: `decisions/node-authoring.md` (2026-10-15),
-  `builtins-as-packages-scoping.md`, `package-compile-hooks-scoping.md`,
-  `reviews/2026-10-18-node-parity-architecture.md`.
+- **[P3]** **Custom node format parity with built-ins -- what's left (rewritten 2026-11-29).** Done: every built-in
+  except the residue (`function`, `gui_*`, `comment`) is a core package on the generic compile path; the
+  network/GPIO/I2C/display flips, compile hooks, shared device libraries, bundles and CLI loading all landed (the old
+  text here listed several of those as open). Left: built-ins as files through the user loader (location parity),
+  a bundle hook library so package hooks can share code as core's do, the core-only descriptor fields, and custom
+  nodes in Web. Plan: `node-parity-close-out-scoping.md`; Web: `web-custom-nodes-scoping.md`; history:
+  `decisions/node-authoring.md` (2026-10-15 onwards), `builtins-as-packages-scoping.md`.
 - **[P2]** **Node connection-status indicators (`NODE_STATUS`) -- built and real-hardware confirmed
   2026-09-10/11; these are owed.** The `NODE_STATUS` message type, the state enum, clear-on-redeploy and the
   `wifi_status`/`mqtt_publish`/`mqtt_subscribe` rendering all landed; the WiFi-flapping fix is confirmed on

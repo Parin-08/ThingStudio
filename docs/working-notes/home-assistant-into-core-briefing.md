@@ -1,7 +1,9 @@
 # Home Assistant into core — briefing
 
 **Status: decided, brief for the work, 2026-11-29. Nothing built yet.** Decision recorded in
-`decisions/home-assistant.md`. Mike, 2026-11-29: "HomeAssistant integration should
+`decisions/home-assistant.md`. **Sequencing open:** `node-parity-close-out-scoping.md` (2026-11-29) proposes
+making core packages files with a shared hook library first; HA would then go in as a folder and parts of §1, §3
+and §4 change shape (its §5). Mike decides the order (its Q1). Mike, 2026-11-29: "HomeAssistant integration should
 be part of core for the moment, so include the nodes in the standard build and fold in the docs and anything else
 that needs to be done." He picked **option B**: the seven HA nodes become TypeScript **core packages** and `ts_ha`
 becomes a built-in device library, rather than shipping the custom-node bundle in a built-in search folder
@@ -256,6 +258,7 @@ pushes; Mike tests in a `git worktree`; his Mac checkout stays on `main`.
 | D5 | Palette group | `home assistant`, after `network`; add to `DEFAULT_NODE_GROUPS` if needed for order |
 | D6 | Online demo | add "Home Assistant starter" to `demo-examples.ts`, or leave the demo as it is |
 | D7 | Extras | **decided (Mike, 2026-11-29):** the Extras bundle stays, frozen; core copies it |
+| D8 | Order | after the node parity close-out's P1–P2, so HA lands as a folder (`node-parity-close-out-scoping.md` Q1) |
 
 A second one would need (AGENTS.md "Scope is not shape"): another integration of this kind (ESPHome native API,
 Matter) is its own set of core packages, its own vendored library and its own `interfaces/<name>/` spec. Nothing
