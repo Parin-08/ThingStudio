@@ -117,15 +117,15 @@ def test_runtime_core_modules_are_refused(tmp_path: Path) -> None:
 
 def test_editor_cannot_write_or_delete_a_bundle_package(tmp_path: Path) -> None:
     store = _store(tmp_path, {
-        "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-        "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink",
+        "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+        "custom-nodes/garden/soil_sensor.node.py": "@py:sink",
     })
-    with pytest.raises(PersistedStoreError, match="part of the bundle 'home-assistant'"):
-        store.write_custom_node("ha_sensor", "{}", "pass\n")
-    with pytest.raises(PersistedStoreError, match="part of the bundle 'home-assistant'"):
-        store.delete_custom_node("ha_sensor")
+    with pytest.raises(PersistedStoreError, match="part of the bundle 'garden'"):
+        store.write_custom_node("soil_sensor", "{}", "pass\n")
+    with pytest.raises(PersistedStoreError, match="part of the bundle 'garden'"):
+        store.delete_custom_node("soil_sensor")
     # Reading it works: the editor loads bundle packages by name like any other.
-    assert "async def run" in store.read_custom_node("ha_sensor").implementation
+    assert "async def run" in store.read_custom_node("soil_sensor").implementation
 
 
 def _client(store: PersistedStore) -> TestClient:
@@ -137,9 +137,9 @@ def _client(store: PersistedStore) -> TestClient:
 @pytest.mark.asyncio
 async def test_custom_nodes_route_reports_bundles_and_refusals(tmp_path: Path) -> None:
     store = _store(tmp_path, {
-        "custom-nodes/home-assistant/ha_sensor.node.json": "@node:sink",
-        "custom-nodes/home-assistant/ha_sensor.node.py": "@py:sink",
-        "custom-nodes/home-assistant/lib/ts_ha.py": "import ts_mqtt\n",
+        "custom-nodes/garden/soil_sensor.node.json": "@node:sink",
+        "custom-nodes/garden/soil_sensor.node.py": "@py:sink",
+        "custom-nodes/garden/lib/soil.py": "import ts_mqtt\n",
         "custom-nodes/broken/half.node.json": "@node:sink",
         "libraries/machine.py": "x = 1\n",
     })
@@ -147,8 +147,8 @@ async def test_custom_nodes_route_reports_bundles_and_refusals(tmp_path: Path) -
         resp = await client.get("/api/custom-nodes")
         assert resp.status == 200
         body = await resp.json()
-    assert body["customNodes"] == ["ha_sensor"]
-    assert body["packages"][0]["bundle"] == "home-assistant"
+    assert body["customNodes"] == ["soil_sensor"]
+    assert body["packages"][0]["bundle"] == "garden"
     assert [b["bundle"] for b in body["skippedBundles"]] == ["broken"]
     assert "half.node.py is missing" in body["skippedBundles"][0]["problems"][0]
     assert len(body["libraryRefusals"]) == 1 and "firmware module machine" in body["libraryRefusals"][0]

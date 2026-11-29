@@ -277,6 +277,16 @@ ThingStudioMarketing repo, not here.
   (2) the Thingstudio custom images (classic ESP32, C3, C5) freeze the listener, so their users keep the toggle
   until the images are rebuilt and republished; (3) check the editor offers the reinstall to a 15.0.0 board.
 
+- **[P1]** **Rebuild, test, sign and publish every custom image with runtime 16.0.0, before that release ships --
+  new item, 2026-11-29.** 16.0.0's major bump makes `decideDeploy` refuse every board still on 15.x, and a custom
+  image cannot get out of it: on one, the runtime installer writes only `main.py`, so the frozen 15.x listener stays
+  and the refusal repeats. The boards that hit this are the C3, C5 and classic ESP32 users the Home Assistant page
+  and the custom-firmware page tell to flash that image. The advice the refusal gives -- `Click "Tools → Install
+  runtime…" to update the board's runtime, then Connect again.` -- is simply wrong for them (that wording predates
+  this branch; what is new is that a release would land every one of those boards on it). Finish the bump when CI has
+  built the images: `firmware/bench.py`, then `firmware/bench.py --catalogue vX.Y.Z`, tag, `firmware/publish.sh`
+  (`firmware/README.md`, "At every runtime bump").
+
 - **[P3]** **`machine.reset()` before each deploy, for a known-clean device state -- raised 2026-09-04, not
   scoped.** +3s deploy time, likely worth it. A full reset gets the clean-slate effect "a power cycle fixed
   it" confirmed. Not a one-liner: inserting a reset mid-handshake breaks the single-connection
@@ -448,6 +458,24 @@ ThingStudioMarketing repo, not here.
   blocks a framework-build Python -- start the backend from Apple's Terminal (docs and the error message say
   so); packaging item 7 must ship a signed app with `NSLocalNetworkUsageDescription`.
   `wifi-transport-scoping.md`, `learnings/backend-security-research.md`.
+
+## Home Assistant
+
+- **[P2] The HA hardware pass, from a build of `home-assistant-core`.** The Extras bundle's plan step 1.9 was partly
+  done on the kitchen-sink C3 (every entity both ways, unplugging shows unavailable, heap figures recorded). Still to
+  do: start/restore values after a redeploy and a reboot, the Freenove S3 flow, `starter-ha` on a fresh board, HA and
+  broker restarts, renaming the board, deleting a node, and the Phase 2 newcomer checks. Detail:
+  `docs/working-notes/home-assistant/implementation-plan.md` and `continuation-briefing.md` in the same folder.
+- **[P3] Discovery's `o.sw` and `dev.sw` (decision D2, a SPEC §4 change).** The message still advertises the
+  bundle's version (`o.sw` = `ts_ha`'s `BUNDLE_VERSION`, "0.1.0") and leaves `dev.sw` out. Proposal: `o.sw` = the
+  ThingStudio release, `dev.sw` = the device runtime version, read the way core owns. Needs Mike's wording before
+  the spec changes; it also answers Extras core request #25.
+- **[P4] Check a Home Assistant flow in ThingStudio Web.** The packages are in Web's palette and their hooks run in
+  its WASI sandbox, but no WiFi + MQTT flow has been compiled and deployed from Web (the brief's §6). Until it has,
+  `docs/user-guide/home-assistant.md` says nothing about Web either way.
+- **[P5] Extras' core requests about HA.** #26 (`--describe` ignores custom nodes) is moot now that the nodes are
+  core. Extras' `docs/core-requests/` rows still need marking superseded; Extras is frozen, so that is Mike's call
+  rather than a change from here.
 
 ## Docs / process
 

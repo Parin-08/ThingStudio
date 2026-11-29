@@ -79,8 +79,15 @@ describe("editor module boundaries", () => {
   const allowedOutside = (e: Edge): boolean =>
     e.from === "app/demo-examples.ts" && /^\.\.\/\.\.\/\.\.\/(tutorials|test-flows)\/[^/]+\.flow\.json\?raw$/.test(e.spec);
 
+  // The second (2026-11-29): ha device's compile hook sizes the Home Assistant discovery message (SPEC §8) by running
+  // the board's own build_discovery, so it takes ts_ha.py as text rather than keeping a second Python copy in the
+  // editor that could drift from the one the board runs. One file, read-only, outside src.
+  const HA_TS_SOURCE = "../../../../device-runtime/src/vendor/thingstudio_ha/ts_ha.py?raw";
+  const allowedTsHa = (e: Edge): boolean =>
+    e.from === "node-library/core-packages/ha-shared.ts" && e.spec === HA_TS_SOURCE;
+
   it("no editor source imports outside editor/src", () => {
-    const bad = violations((e) => e.toTop === "(outside src)" && !allowedOutside(e));
+    const bad = violations((e) => e.toTop === "(outside src)" && !allowedOutside(e) && !allowedTsHa(e));
     expect(bad, `relative imports must resolve inside editor/src: ${bad.join(", ")}`).toEqual([]);
   });
 

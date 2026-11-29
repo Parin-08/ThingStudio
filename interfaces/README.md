@@ -17,6 +17,7 @@ with permission."**
 | Node compile context (package compile-time hook) | **draft, pending review** | [`node-compile-context/SPEC.md`](node-compile-context/SPEC.md) |
 | Library format (your own libraries; a bundle's `lib/`) | **draft, implemented on `user-libraries`** | [`library-format/SPEC.md`](library-format/SPEC.md) |
 | Board / processor descriptor (`~/.thingstudio/{boards,processors}/*.json`) | shipped | [`board-descriptor/SPEC.md`](board-descriptor/SPEC.md) |
+| Home Assistant over MQTT (board ↔ HA discovery) | frozen v1.2, moving into core | [`home-assistant/SPEC.md`](home-assistant/SPEC.md) |
 
 ## How to work with one
 
@@ -28,7 +29,8 @@ with permission."**
    `device-runtime/test/test_runtime_api.py`. Node descriptor: `editor/test/node-descriptor-schema.test.ts`. Board
    descriptor: `editor/test/board-descriptor-schema.test.ts`. Node compile context:
    `editor/test/{compile-context,compile-hook,compile-hooks,compile-hooked-package}.test.ts`. Library format
-   and bundles: `backend/test/test_user_libraries.py`, `editor/test/custom-node-loader.test.ts`.
+   and bundles: `backend/test/test_user_libraries.py`, `editor/test/custom-node-loader.test.ts`. Home Assistant:
+   `device-runtime/test/test_ts_ha.py`, and the nodes' compile hooks in `editor/test/node-ha.test.ts`.
 3. **Do not change the interface** (an id, field, framing rule, descriptor shape, or API signature — adding or
    removing one) **without Mike's explicit permission in the session.** Adding conformance vectors and fixing an
    implementation that has drifted is allowed; moving the contract under boards and saved flows already in the

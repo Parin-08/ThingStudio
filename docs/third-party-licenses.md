@@ -1,6 +1,8 @@
 # Third-party software in use
 
-Status: living document, last updated 2026-10-25 (this update: the release archives now carry `esptool` and its
+Status: living document, last updated 2026-11-29 (this update: `paho-mqtt` 2.2.0 added for
+`tools/home-assistant/`'s probe and clean-up tools, tools only). Prior update, 2026-10-25: the release archives now
+carry `esptool` and its
 dependency tree, so the packaged app can flash a board -- versions read from the bundle built here, with the
 GPL-2 source-offer step named). Prior update, 2026-10-25: `esptool` 4.12.0 added to the Backend table for
 firmware flashing, with the release-archive question it raises noted in that section. Prior update,
@@ -158,6 +160,17 @@ environment or committed as a pinned requirement file yet.
 | Package | Role | License | Notes |
 |---|---|---|---|
 | pyserial | Serial port I/O for `test/hil/run_fault_isolation_checks.py` (talks to both the witness and DUT boards) | BSD-3-Clause | Not yet pinned to a specific version or added to a `requirements.txt` — this repo has no Python dependency-lockfile convention yet (device-runtime's own MicroPython code has no third-party dependencies at all, by design — see `cbor.py`'s own header on why). Worth a `requirements.txt` (or equivalent) the next time `test/hil/` tooling grows, rather than assumed fine indefinitely as an unpinned `pip install` in a README. |
+
+## `tools/home-assistant/` tooling (Python, not npm)
+
+The probe and clean-up tools for a real Home Assistant install (`interfaces/home-assistant/SPEC.md` §10) run on a
+developer's own machine only; nothing here ships or is installed by a test run. Hash-pinned in
+`tools/home-assistant/requirements.txt`, installed with `--require-hashes`. Licence read from the PyPI 2.2.0
+package metadata (`license_expression`).
+
+| Package | Version | License | Notes |
+|---|---|---|---|
+| paho-mqtt | 2.2.0 | EPL-2.0 OR BSD-3-Clause (dual, per its own metadata) | MQTT client for `tools/home-assistant/ha-probe.py` and `ha-cleanup.py`: publishes and clears the retained discovery/availability/state messages a board would send, against Mike's HA and broker. Tools only. |
 
 ## POC-only npm dependencies (`pocs/poc-rete/`)
 

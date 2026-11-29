@@ -166,6 +166,13 @@ import { descriptor as delayCoreDescriptor } from "../../node-library/core-packa
 import { descriptor as changeCoreDescriptor } from "../../node-library/core-packages/change.js";
 import { descriptor as filterCoreDescriptor } from "../../node-library/core-packages/filter.js";
 import { descriptor as journalCoreDescriptor } from "../../node-library/core-packages/journal.js";
+import { descriptor as haDeviceCoreDescriptor } from "../../node-library/core-packages/ha-device.js";
+import { descriptor as haSensorCoreDescriptor } from "../../node-library/core-packages/ha-sensor.js";
+import { descriptor as haBinarySensorCoreDescriptor } from "../../node-library/core-packages/ha-binary-sensor.js";
+import { descriptor as haSwitchCoreDescriptor } from "../../node-library/core-packages/ha-switch.js";
+import { descriptor as haNumberCoreDescriptor } from "../../node-library/core-packages/ha-number.js";
+import { descriptor as haSelectCoreDescriptor } from "../../node-library/core-packages/ha-select.js";
+import { descriptor as haButtonCoreDescriptor } from "../../node-library/core-packages/ha-button.js";
 import { descriptor as ntpCoreDescriptor } from "../../node-library/core-packages/ntp.js";
 import { descriptor as bleScanCoreDescriptor } from "../../node-library/core-packages/ble-scan.js";
 import { descriptor as bleAdvertiseCoreDescriptor } from "../../node-library/core-packages/ble-advertise.js";
@@ -465,6 +472,16 @@ export class I2cNode extends buildDescriptorNodeClass(i2cCoreDescriptor) {}
 export class Bme280Node extends buildDescriptorNodeClass(bme280CoreDescriptor) {}
 
 export class NtpNode extends buildDescriptorNodeClass(ntpCoreDescriptor) {}
+
+// Home Assistant (node-library/core-packages/ha-*.ts, 2026-11-29): descriptor-driven like the rest.
+export class HaDeviceNode extends buildDescriptorNodeClass(haDeviceCoreDescriptor) {}
+export class HaSensorNode extends buildDescriptorNodeClass(haSensorCoreDescriptor) {}
+export class HaBinarySensorNode extends buildDescriptorNodeClass(haBinarySensorCoreDescriptor) {}
+export class HaSwitchNode extends buildDescriptorNodeClass(haSwitchCoreDescriptor) {}
+export class HaNumberNode extends buildDescriptorNodeClass(haNumberCoreDescriptor) {}
+export class HaSelectNode extends buildDescriptorNodeClass(haSelectCoreDescriptor) {}
+export class HaButtonNode extends buildDescriptorNodeClass(haButtonCoreDescriptor) {}
+
 // BLE phase 1 (node-library/core-packages/ble-scan.ts, ble-advertise.ts): descriptor-driven.
 export class BleScanNode extends buildDescriptorNodeClass(bleScanCoreDescriptor) {}
 export class BleAdvertiseNode extends buildDescriptorNodeClass(bleAdvertiseCoreDescriptor) {}
@@ -617,6 +634,14 @@ export const NODE_FACTORIES: Record<NodeKind, () => AnyThingstudioNode> = {
   gui_trend: () => new GuiTrendNode(),
   journal: () => new JournalNode(),
   ntp: () => new NtpNode(),
+  ha_device: () => new HaDeviceNode(),
+  ha_sensor: () => new HaSensorNode(),
+  ha_binary_sensor: () => new HaBinarySensorNode(),
+  ha_switch: () => new HaSwitchNode(),
+  ha_number: () => new HaNumberNode(),
+  ha_select: () => new HaSelectNode(),
+  ha_button: () => new HaButtonNode(),
+
   ble_scan: () => new BleScanNode(),
   ble_advertise: () => new BleAdvertiseNode(),
   ble_characteristic_in: () => new BleCharacteristicInNode(),

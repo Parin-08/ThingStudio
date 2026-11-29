@@ -3,8 +3,8 @@
 //
 // The one "does this node use MQTT?" rule (Home Assistant phase 0.5, 2026-11-25). A node uses MQTT if any of its
 // properties holds the id of a `thingstudio/config/mqtt-broker` config in the flow. That covers mqtt_publish,
-// mqtt_subscribe and any custom node with a broker configRef (a Home Assistant node, say), so WiFi is left to
-// mqtt_as for all of them rather than managed twice. It replaces lists of the two built-in node types.
+// mqtt_subscribe and any node with a broker configRef (ha device, say), so WiFi is left to mqtt_as for all of them
+// rather than managed twice. It replaces lists of the two built-in node types.
 //
 // The same rule runs in TypeScript (the compiler, the deploy marker) and in Python inside the compile-hook sandbox
 // (MQTT_USAGE_PYTHON, used by compile-hooks.ts). It reads only `flow.nodes[].properties` and `flow.configs[].id`,

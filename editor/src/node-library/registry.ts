@@ -43,6 +43,13 @@ import { descriptor as bleUartOutCoreDescriptor, python as bleUartOutCorePython,
 import { descriptor as bleReadCoreDescriptor, python as bleReadCorePython, compileHook as bleReadCompileHook } from "./core-packages/ble-read.js";
 import { descriptor as bleWriteCoreDescriptor, python as bleWriteCorePython, compileHook as bleWriteCompileHook } from "./core-packages/ble-write.js";
 import { descriptor as bleNotifyCoreDescriptor, python as bleNotifyCorePython, compileHook as bleNotifyCompileHook } from "./core-packages/ble-notify.js";
+import { descriptor as haDeviceCoreDescriptor, python as haDeviceCorePython, compileHook as haDeviceCompileHook } from "./core-packages/ha-device.js";
+import { descriptor as haSensorCoreDescriptor, python as haSensorCorePython, compileHook as haSensorCompileHook } from "./core-packages/ha-sensor.js";
+import { descriptor as haBinarySensorCoreDescriptor, python as haBinarySensorCorePython, compileHook as haBinarySensorCompileHook } from "./core-packages/ha-binary-sensor.js";
+import { descriptor as haSwitchCoreDescriptor, python as haSwitchCorePython, compileHook as haSwitchCompileHook } from "./core-packages/ha-switch.js";
+import { descriptor as haNumberCoreDescriptor, python as haNumberCorePython, compileHook as haNumberCompileHook } from "./core-packages/ha-number.js";
+import { descriptor as haSelectCoreDescriptor, python as haSelectCorePython, compileHook as haSelectCompileHook } from "./core-packages/ha-select.js";
+import { descriptor as haButtonCoreDescriptor, python as haButtonCorePython, compileHook as haButtonCompileHook } from "./core-packages/ha-button.js";
 import { GUI_NODES } from "./gui.js";
 import { commentNode } from "./comment.js";
 
@@ -141,6 +148,15 @@ export function buildRegistry(): Map<string, NodeDefinition> {
     // i2c is a core package now (node-format-parity phase 4, option A) -- built from its descriptor + .node.py,
     // not a TypeScript codegen hook. See node-library/core-packages/i2c.ts.
     buildCoreNodeDefinition(i2cCoreDescriptor, i2cCorePython),
+    // Home Assistant (2026-11-29, Home Assistant into core): seven packages whose board side is ts_ha, a built-in
+    // library now. The hooks build the discovery components and, on ha device, size the discovery message.
+    corePackage(haDeviceCoreDescriptor, haDeviceCorePython, haDeviceCompileHook),
+    corePackage(haSensorCoreDescriptor, haSensorCorePython, haSensorCompileHook),
+    corePackage(haBinarySensorCoreDescriptor, haBinarySensorCorePython, haBinarySensorCompileHook),
+    corePackage(haSwitchCoreDescriptor, haSwitchCorePython, haSwitchCompileHook),
+    corePackage(haNumberCoreDescriptor, haNumberCorePython, haNumberCompileHook),
+    corePackage(haSelectCoreDescriptor, haSelectCorePython, haSelectCompileHook),
+    corePackage(haButtonCoreDescriptor, haButtonCorePython, haButtonCompileHook),
     ...GUI_NODES,
   ]) {
     registry.set(def.type, def);

@@ -184,15 +184,15 @@ packages that belong together, and optionally the libraries they share. Installi
 custom-nodes/
   doubler.node.json            a single package, as today
   doubler.node.py
-  home-assistant/              a bundle
+  garden/                      a bundle
     README.md                  ignored by the loader
-    ha_device.node.json
-    ha_device.node.py
-    ha_device.compile.py
-    ha_sensor.node.json
-    ha_sensor.node.py
+    soil_reader.node.json
+    soil_reader.node.py
+    soil_reader.compile.py
+    soil_sensor.node.json
+    soil_sensor.node.py
     lib/
-      ts_ha.py                 the bundle's own library
+      soil.py                  the bundle's own library
     examples/                  ignored by the loader
 ```
 

@@ -636,6 +636,134 @@ Properties explained: [touch](nodes/touch-i2c.md)
 | `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
 | `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
 
+## home assistant
+
+### ha binary sensor
+
+Shows each message's payload in Home Assistant as on or off.
+
+Type: `ha_binary_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha binary sensor](nodes/ha-binary-sensor.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Binary sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `door`, `window`, `motion`, `occupancy`, `presence`, `opening`, `moisture`, `light`, `power`, `problem` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on` |
+
+### ha button
+
+A button in Home Assistant: sends a message each time it is pressed.
+
+Type: `ha_button`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha button](nodes/ha-button.md)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Button"` |  |
+
+### ha device
+
+Makes the board a Home Assistant device over MQTT, and sends Home Assistant's own online/offline status.
+
+Type: `ha_device`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha device](nodes/ha-device.md)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `deviceName` | device name | string | `""` |  |
+| `area` | area | string | `""` |  |
+| `prefix` | discovery prefix | string | `"homeassistant"` |  |
+| `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `board` | board | string | `""` |  |
+
+### ha number
+
+A number in Home Assistant: sends the value out, and shows the value you send back.
+
+Type: `ha_number`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha number](nodes/ha-number.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload number
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Number"` |  |
+| `min` | min | number | `0` |  |
+| `max` | max | number | `100` |  |
+| `step` | step | number | `1` |  |
+| `unit` | unit | string | `""` |  |
+| `mode` | mode | string | `"slider"` | one of `slider`, `box` |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha select
+
+A list of options in Home Assistant: sends the chosen one out, and shows the option you send back.
+
+Type: `ha_select`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha select](nodes/ha-select.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Select"` |  |
+| `options` | options | string | `"off\non"` |  |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha sensor
+
+Shows each message's payload in Home Assistant as a sensor: a number or text.
+
+Type: `ha_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha sensor](nodes/ha-sensor.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `temperature`, `humidity`, `pressure`, `illuminance`, `voltage`, `current`, `power`, `energy`, `battery`, `signal_strength`, `duration` |
+| `unit` | unit | string | `""` |  |
+| `stateClass` | state class | string | `"none"` | one of `none`, `measurement`, `total`, `total_increasing` |
+| `icon` | icon | string | `""` |  |
+
+### ha switch
+
+A switch in Home Assistant: sends the command out, and shows the state you send back.
+
+Type: `ha_switch`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha switch](nodes/ha-switch.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Switch"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `switch`, `outlet` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on`, `restore` |
+
 ## network
 
 ### ble advertise

@@ -39,7 +39,7 @@ Inside a source folder, each entry is one library:
 - A folder without `__init__.py` is not a library: refused if it holds `.py` files (most likely a forgotten
   `__init__.py`), ignored otherwise. Files that are not `.py` (a README, data) are ignored, as are names starting
   with `.` or `_` at the top of a source folder (`__pycache__`, `.git`).
-- Board file names are the entry's paths as they are: `ts_ha.py` lands as `/lib/ts_ha.py`; `mylib/core.py` as
+- Board file names are the entry's paths as they are: `soil.py` lands as `/lib/soil.py`; `mylib/core.py` as
   `/lib/mylib/core.py` (packages need runtime 15.0.0, as for built-ins).
 
 There is no descriptor file. A library's **`requires`** is worked out by scanning its own source with the same
@@ -104,7 +104,7 @@ without room answers `NoSpace` at deploy, as for built-ins.
 
 ## 7. Worked example
 
-`~/.thingstudio/custom-nodes/home-assistant/lib/ts_ha.py` begins:
+`~/.thingstudio/custom-nodes/garden/lib/soil.py` begins:
 
 ```python
 import ts_mqtt
@@ -115,18 +115,18 @@ import machine
 It loads as:
 
 ```json
-{"name": "ts_ha", "files": [["ts_ha.py", "ts_ha.py"]], "requires": ["ts_mqtt"],
- "source": "user", "origin": "bundle:home-assistant"}
+{"name": "soil", "files": [["soil.py", "soil.py"]], "requires": ["ts_mqtt"],
+ "source": "user", "origin": "bundle:garden"}
 ```
 
-`ts_mqtt` is a built-in, so it is a `requires`; `json` and `machine` are firmware. A flow containing `ha_sensor`,
-whose `.node.py` does `import ts_ha`, deploys `ts_ha`, `ts_mqtt` and `mqtt_as` (`ts_mqtt`'s own `requires`) to
-`/lib`. A second bundle that also ships `lib/ts_ha.py` makes both `ts_ha` copies refused and both bundles skipped:
+`ts_mqtt` is a built-in, so it is a `requires`; `json` and `machine` are firmware. A flow containing `soil_sensor`,
+whose `.node.py` does `import soil`, deploys `soil`, `ts_mqtt` and `mqtt_as` (`ts_mqtt`'s own `requires`) to
+`/lib`. A second bundle that also ships `lib/soil.py` makes both `soil` copies refused and both bundles skipped:
 
 ```
-library ts_ha refused: offered by bundle:home-assistant and bundle:ha-fork -- rename one
-custom node bundle home-assistant skipped: its library ts_ha was refused
-custom node bundle ha-fork skipped: its library ts_ha was refused
+library soil refused: offered by bundle:garden and bundle:garden-alt -- rename one
+custom node bundle garden skipped: its library soil was refused
+custom node bundle garden-alt skipped: its library soil was refused
 ```
 
 ## 8. Relationship to other specs

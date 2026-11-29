@@ -1,0 +1,4 @@
+# tools/home-assistant: third-party packages, pinned with hashes (AGENTS.md, "Third-party code").
+# pip install --require-hashes --only-binary :all: --no-deps -r tools/home-assistant/requirements.txt
+paho-mqtt==2.2.0 \
+    --hash=sha256:3243630f7c2b05f71d1de8c6f59865eb04d3a59ae8c866e92377faed6753db4d
