@@ -95,12 +95,11 @@ temporary test, deleted when P2 is done.
 
 ## 5. Effect on Home Assistant into core
 
-If P1 and P2 come first, HA goes in as a folder: `core/home-assistant/` with the seven packages, their hooks
-importing `hooks/ha_common.py` (P1) instead of the generated files, and `ts_ha` as a built-in library as the brief
-says. Most of the brief stands (type ids, `ts_ha`, runtime bump, docs, tests); §1, §3's first rows and the
-`build_discovery` question change shape (the hook could import a pure copy of the discovery builder from its own
-`hooks/`, still one source if `ts_ha` imports nothing the sandbox lacks: to check). If HA goes first, its TS
-modules get redone in P2. Decision Q1.
+**Settled by events, 2026-11-29:** HA was built and merged first (`02d11a41`), as seven TS core packages with a
+shared hook module (`core-packages/ha-shared.ts`). P2 converts them with the rest: they become
+`core/home-assistant/`, their shared hook code moves to that bundle's `hooks/` (P1), and the text splitter that
+lets `ha device`'s hook borrow `build_discovery` from `ts_ha.py` goes, if `ts_ha`'s discovery builder can sit in
+the bundle's `hooks/` as pure code (it imports nothing the sandbox lacks: to check).
 
 ## 6. Interface changes (each needs Mike's yes)
 
@@ -115,14 +114,13 @@ modules get redone in P2. Decision Q1.
 2. P1: SPEC, sandbox import hook, vectors, `custom-nodes.md`. S–M.
 3. P2, family by family (network, BLE, GPIO, I2C/display, general), gate green after each; then the bundled source
    replaces `buildRegistry()`'s imports; shipped copy; docs. M.
-4. HA into core as a folder (if Q1 says so).
-5. P3 in batches. S each.
+4. P3 in batches. S each. (HA is already in core: P2 converts its seven packages with the rest, §5.)
 
 ## 8. Questions for Mike
 
 | | Question | Proposal |
 |---|---|---|
-| Q1 | HA before or after P1–P2? | after: HA then costs a folder, and nothing is done twice |
+| Q1 | HA before or after P1–P2? | **settled:** HA merged first (2026-11-29); P2 includes its seven packages |
 | Q2 | The bundle hook library (P1) | yes, as specified in §3 |
 | Q3 | G3's rows | as proposed; `dynamicOutputs` with its canvas work |
 | Q4 | Where core packages live | `editor/src/node-library/core/<bundle>/`, shipped read-only with the install |

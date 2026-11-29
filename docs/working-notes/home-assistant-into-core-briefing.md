@@ -1,13 +1,15 @@
 # Home Assistant into core — briefing
 
-**Status: decided, brief for the work, 2026-11-29. Nothing built yet.** Decision recorded in
-`decisions/home-assistant.md`. **Sequencing open:** `node-parity-close-out-scoping.md` (2026-11-29) proposes
-making core packages files with a shared hook library first; HA would then go in as a folder and parts of §1, §3
-and §4 change shape (its §5). Mike decides the order (its Q1). Mike, 2026-11-29: "HomeAssistant integration should
-be part of core for the moment, so include the nodes in the standard build and fold in the docs and anything else
-that needs to be done." He picked **option B**: the seven HA nodes become TypeScript **core packages** and `ts_ha`
-becomes a built-in device library, rather than shipping the custom-node bundle in a built-in search folder
-(option A, which would have changed node-descriptor SPEC §3.1 and library-format SPEC §1; not chosen).
+**Status: built and merged to `main` 2026-11-29 (`02d11a41`, branch `home-assistant-core`).** This page is now the
+record of the plan; what was built and what's open is in `decisions/home-assistant.md` and `outstanding-items.md`
+("Home Assistant", and the P1 custom-image rebuild that gates the 16.0.0 release). HA landed before the node parity
+close-out, so D8 is settled by events: P2 there converts the HA packages along with every other core package.
+
+Mike, 2026-11-29: "HomeAssistant integration should be part of core for the moment, so include the nodes in the
+standard build and fold in the docs and anything else that needs to be done." He picked **option B**: the seven HA
+nodes become TypeScript **core packages** and `ts_ha` becomes a built-in device library, rather than shipping the
+custom-node bundle in a built-in search folder (option A, which would have changed node-descriptor SPEC §3.1 and
+library-format SPEC §1; not chosen).
 
 This supersedes the 2026-11-25 decision that HA nodes live in ThingStudioExtras as optional custom nodes. **The
 Extras bundle stays where it is, frozen** (Mike, 2026-11-29): not developed further and not removed, kept as the
@@ -251,14 +253,14 @@ pushes; Mike tests in a `git worktree`; his Mac checkout stays on `main`.
 
 | | Question | Proposal |
 |---|---|---|
-| D1 | Where the HA SPEC lives | `interfaces/home-assistant/`, a row in `interfaces/README.md`; same permission rule |
+| D1 | Where the HA SPEC lives | **decided (Mike, 2026-11-29):** yes, `interfaces/home-assistant/` |
 | D2 | `o.sw` and `dev.sw` in discovery (SPEC §4 change) | `o.sw` = ThingStudio release, `dev.sw` = runtime version, read the way core owns |
-| D3 | Runtime bump | major (16.0.0), by the 10.0.0 precedent, unless the evaluation says no codegen-visible effect |
-| D4 | Type ids | `thingstudio/ha_*`, no alias for `ha/*` |
-| D5 | Palette group | `home assistant`, after `network`; add to `DEFAULT_NODE_GROUPS` if needed for order |
+| D3 | Runtime bump | **built:** major, 16.0.0 |
+| D4 | Type ids | **built:** `thingstudio/ha_*`, no alias |
+| D5 | Palette group | **built:** `home assistant`, after `network` |
 | D6 | Online demo | add "Home Assistant starter" to `demo-examples.ts`, or leave the demo as it is |
 | D7 | Extras | **decided (Mike, 2026-11-29):** the Extras bundle stays, frozen; core copies it |
-| D8 | Order | after the node parity close-out's P1–P2, so HA lands as a folder (`node-parity-close-out-scoping.md` Q1) |
+| D8 | Order | **settled 2026-11-29:** HA merged first; the parity close-out's P2 converts it with the rest |
 
 A second one would need (AGENTS.md "Scope is not shape"): another integration of this kind (ESPHome native API,
 Matter) is its own set of core packages, its own vendored library and its own `interfaces/<name>/` spec. Nothing

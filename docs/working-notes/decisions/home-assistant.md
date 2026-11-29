@@ -27,3 +27,7 @@ Status: decision, started 2026-11-29. Earlier history lives in ThingStudioExtras
   library-format and node-descriptor vectors that used a `home-assistant` bundle as their example now use a
   `garden`/`soil` one, since `ts_ha` is a built-in name and the bundle vectors would otherwise assert the opposite of
   library-format SPEC §4.
+- **2026-11-29 — Merged to `main` (`02d11a41`), before the node parity close-out (D8 settled by the order of
+  events).** The seven HA packages are TS core packages like the rest; P2 of `node-parity-close-out-scoping.md` moves
+  them to files with every other core package, and its P1 hook library retires the `ts_ha.py` text splitter. Release
+  gated on the 16.0.0 custom images (`outstanding-items.md`, P1). Still open: D2, D6, the hardware pass, Web.
