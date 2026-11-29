@@ -54,7 +54,6 @@ ${after}
     cwd: dir,
     env: { ...process.env, PYTHONPATH: `${PYMOCK}:${VENDOR}` },
     encoding: "utf8",
-    cwd: dir,
     timeout: 20_000,
   });
   const line = output.split("\n").find((l) => l.startsWith("FACTS "));
