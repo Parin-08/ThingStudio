@@ -4,7 +4,7 @@
   "nodes": [
     {
       "id": "hadev",
-      "type": "ha/device",
+      "type": "thingstudio/ha_device",
       "properties": {
         "deviceName": "",
         "area": "",
@@ -22,7 +22,7 @@
     },
     {
       "id": "habright",
-      "type": "ha/number",
+      "type": "thingstudio/ha_number",
       "properties": {
         "name": "Screen brightness",
         "min": 0,
@@ -43,7 +43,7 @@
     },
     {
       "id": "hanight",
-      "type": "ha/switch",
+      "type": "thingstudio/ha_switch",
       "properties": {
         "name": "Night mode",
         "deviceClass": "switch",
@@ -75,7 +75,7 @@
     },
     {
       "id": "hatemp",
-      "type": "ha/sensor",
+      "type": "thingstudio/ha_sensor",
       "properties": {
         "name": "CPU temperature",
         "deviceClass": "temperature",
@@ -95,7 +95,7 @@
     },
     {
       "id": "hahot",
-      "type": "ha/binary_sensor",
+      "type": "thingstudio/ha_binary_sensor",
       "properties": {
         "name": "Running hot",
         "deviceClass": "problem"
@@ -112,7 +112,7 @@
     },
     {
       "id": "hamem",
-      "type": "ha/sensor",
+      "type": "thingstudio/ha_sensor",
       "properties": {
         "name": "Free memory",
         "deviceClass": "none",
@@ -123,7 +123,7 @@
     },
     {
       "id": "hamode",
-      "type": "ha/select",
+      "type": "thingstudio/ha_select",
       "properties": {
         "name": "Mode",
         "options": "normal\nnight\naway",
@@ -139,7 +139,7 @@
     },
     {
       "id": "hahello",
-      "type": "ha/button",
+      "type": "thingstudio/ha_button",
       "properties": {
         "name": "Hello"
       }
@@ -233,7 +233,7 @@
     },
     "hadbg": {
       "pos": [
-        300,
+        320,
         80
       ],
       "size": [
@@ -253,7 +253,7 @@
     },
     "backlight": {
       "pos": [
-        300,
+        320,
         180
       ],
       "size": [
@@ -273,7 +273,7 @@
     },
     "nightdbg": {
       "pos": [
-        300,
+        320,
         280
       ],
       "size": [
@@ -293,7 +293,7 @@
     },
     "tempfn": {
       "pos": [
-        300,
+        320,
         380
       ],
       "size": [
@@ -303,7 +303,7 @@
     },
     "hatemp": {
       "pos": [
-        520,
+        540,
         380
       ],
       "size": [
@@ -313,7 +313,7 @@
     },
     "hotfn": {
       "pos": [
-        520,
+        540,
         450
       ],
       "size": [
@@ -323,7 +323,7 @@
     },
     "hahot": {
       "pos": [
-        740,
+        762,
         450
       ],
       "size": [
@@ -333,7 +333,7 @@
     },
     "memfn": {
       "pos": [
-        300,
+        320,
         450
       ],
       "size": [
@@ -343,7 +343,7 @@
     },
     "hamem": {
       "pos": [
-        520,
+        540,
         520
       ],
       "size": [
@@ -363,7 +363,7 @@
     },
     "modedbg": {
       "pos": [
-        300,
+        320,
         620
       ],
       "size": [
@@ -383,7 +383,7 @@
     },
     "hellodbg": {
       "pos": [
-        300,
+        320,
         720
       ],
       "size": [

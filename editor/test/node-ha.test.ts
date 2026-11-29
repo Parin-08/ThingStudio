@@ -22,6 +22,7 @@ import { runCompileHooks } from "../src/node-library/compile-hooks.js";
 import { buildDefinitionSet } from "../src/definitions/definitions.js";
 import { BUILTIN_DEFINITION_FILES } from "../src/definitions/builtin.js";
 import { resolveTarget, type Target } from "../src/definitions/target.js";
+import { checkFlowText } from "../src/cli/check-flow.js";
 import { buildRegistry } from "../src/node-library/registry.js";
 import { HA_COMMON, TS_HA_DISCOVERY } from "../src/node-library/core-packages/ha-shared.js";
 import { compileWithHooks, testHookRunner } from "./compile-with-hooks.js";
@@ -359,4 +360,24 @@ describe("the generated code", () => {
     m.FS.writeFile("/in.py", result.source);
     expect(m.callMain(["-march=xtensawin", "-o", "/out.mpy", "/in.py"]), errors.join(" ")).toBe(0);
   }, 60_000);
+});
+
+describe("the example flows", () => {
+  // Both board rigs and the starter, converted from the bundle's `ha/*` ids. checkFlowText is the CLI's own check
+  // (parse, build, wire, compile, layout), so these also prove the files a user copies still compile.
+  const flow = (rel: string): string => readFileSync(join(__dirname, "..", "..", rel), "utf8");
+  const cases: [string, string, string][] = [
+    ["test-flows/kitchen-sink-ha.flow.json", "board:kitchen-sink-c3", "the kitchen-sink rig"],
+    ["test-flows/freenove-s3-ha.flow.json", "board:freenove-s3-4in", "the Freenove S3 rig"],
+    ["tutorials/starter-ha.flow.json", "processor:esp32", "the starter, on a classic ESP32"],
+    ["tutorials/starter-ha.flow.json", "board:pico-w", "the starter, on a Pico W"],
+  ];
+
+  for (const [rel, board, name] of cases) {
+    it(`${name} compiles and lays out clean`, () => {
+      const r = checkFlowText(flow(rel), { board, layout: true });
+      expect(r.errors).toEqual([]);
+      expect(r.warnings).toEqual([]);
+    });
+  }
 });

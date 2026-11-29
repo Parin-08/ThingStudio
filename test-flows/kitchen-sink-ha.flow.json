@@ -4,7 +4,7 @@
   "nodes": [
     {
       "id": "hadev",
-      "type": "ha/device",
+      "type": "thingstudio/ha_device",
       "properties": {
         "deviceName": "",
         "area": "Kitchen",
@@ -44,7 +44,7 @@
     },
     {
       "id": "haknob",
-      "type": "ha/sensor",
+      "type": "thingstudio/ha_sensor",
       "properties": {
         "name": "Knob",
         "deviceClass": "none",
@@ -77,7 +77,7 @@
     },
     {
       "id": "habtn",
-      "type": "ha/binary_sensor",
+      "type": "thingstudio/ha_binary_sensor",
       "properties": {
         "name": "Button",
         "deviceClass": "none",
@@ -86,7 +86,7 @@
     },
     {
       "id": "haled",
-      "type": "ha/switch",
+      "type": "thingstudio/ha_switch",
       "properties": {
         "name": "LED",
         "deviceClass": "none",
@@ -95,7 +95,7 @@
     },
     {
       "id": "habright",
-      "type": "ha/number",
+      "type": "thingstudio/ha_number",
       "properties": {
         "name": "Brightness",
         "min": 0,
@@ -142,7 +142,7 @@
     },
     {
       "id": "hatemp",
-      "type": "ha/sensor",
+      "type": "thingstudio/ha_sensor",
       "properties": {
         "name": "CPU temperature",
         "deviceClass": "temperature",
@@ -153,7 +153,7 @@
     },
     {
       "id": "hahello",
-      "type": "ha/button",
+      "type": "thingstudio/ha_button",
       "properties": {
         "name": "Hello"
       }
@@ -247,7 +247,7 @@
     },
     "hadbg": {
       "pos": [
-        300,
+        320,
         80
       ],
       "size": [
@@ -267,7 +267,7 @@
     },
     "knobfn": {
       "pos": [
-        300,
+        320,
         180
       ],
       "size": [
@@ -277,7 +277,7 @@
     },
     "haknob": {
       "pos": [
-        520,
+        540,
         180
       ],
       "size": [
@@ -297,7 +297,7 @@
     },
     "btnfn": {
       "pos": [
-        300,
+        320,
         280
       ],
       "size": [
@@ -307,7 +307,7 @@
     },
     "habtn": {
       "pos": [
-        520,
+        540,
         280
       ],
       "size": [
@@ -337,7 +337,7 @@
     },
     "ledfn": {
       "pos": [
-        300,
+        320,
         415
       ],
       "size": [
@@ -347,7 +347,7 @@
     },
     "pixel": {
       "pos": [
-        520,
+        540,
         415
       ],
       "size": [
@@ -367,7 +367,7 @@
     },
     "tempfn": {
       "pos": [
-        300,
+        320,
         550
       ],
       "size": [
@@ -377,7 +377,7 @@
     },
     "hatemp": {
       "pos": [
-        520,
+        540,
         550
       ],
       "size": [
@@ -397,7 +397,7 @@
     },
     "hellodbg": {
       "pos": [
-        300,
+        320,
         650
       ],
       "size": [

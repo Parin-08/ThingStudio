@@ -1,0 +1,299 @@
+{
+  "formatVersion": 1,
+  "flowName": "starter-ha",
+  "nodes": [
+    {
+      "id": "hadev",
+      "type": "thingstudio/ha_device",
+      "properties": {
+        "deviceName": "",
+        "area": "",
+        "prefix": "homeassistant",
+        "brokerConfigId": "ef01cb90-dda3-4708-86a0-c7d52db02539",
+        "wifiConfigId": "1b1ff863-cb83-4567-af04-4d720eee028b"
+      }
+    },
+    {
+      "id": "hadbg",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    },
+    {
+      "id": "tick",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 30000
+      }
+    },
+    {
+      "id": "upfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import time\nmsg['payload'] = time.ticks_ms() // 1000\nreturn msg\n",
+        "outputCount": 1,
+        "label": "uptime"
+      }
+    },
+    {
+      "id": "haup",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Uptime",
+        "deviceClass": "duration",
+        "unit": "s",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "memfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import gc\ngc.collect()\nmsg['payload'] = gc.mem_free() // 1024\nreturn msg\n",
+        "outputCount": 1,
+        "label": "free memory"
+      }
+    },
+    {
+      "id": "hamem",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Free memory",
+        "deviceClass": "none",
+        "unit": "KB",
+        "stateClass": "measurement",
+        "icon": "mdi:memory"
+      }
+    },
+    {
+      "id": "hatest",
+      "type": "thingstudio/ha_switch",
+      "properties": {
+        "name": "Test switch",
+        "deviceClass": "none",
+        "onStart": "off"
+      }
+    },
+    {
+      "id": "testfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "return msg\n",
+        "outputCount": 1,
+        "label": "report it back"
+      }
+    },
+    {
+      "id": "testdbg",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    },
+    {
+      "id": "hahello",
+      "type": "thingstudio/ha_button",
+      "properties": {
+        "name": "Hello"
+      }
+    },
+    {
+      "id": "hellodbg",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    }
+  ],
+  "edges": [
+    [
+      "hadev",
+      0,
+      "hadbg",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "upfn",
+      0
+    ],
+    [
+      "upfn",
+      0,
+      "haup",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "memfn",
+      0
+    ],
+    [
+      "memfn",
+      0,
+      "hamem",
+      0
+    ],
+    [
+      "hatest",
+      0,
+      "testfn",
+      0
+    ],
+    [
+      "testfn",
+      0,
+      "testdbg",
+      0
+    ],
+    [
+      "hahello",
+      0,
+      "hellodbg",
+      0
+    ]
+  ],
+  "layout": {
+    "hadev": {
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hadbg": {
+      "pos": [
+        320,
+        80
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "tick": {
+      "pos": [
+        80,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "upfn": {
+      "pos": [
+        320,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "haup": {
+      "pos": [
+        540,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "memfn": {
+      "pos": [
+        320,
+        250
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hamem": {
+      "pos": [
+        540,
+        250
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hatest": {
+      "pos": [
+        80,
+        350
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "testfn": {
+      "pos": [
+        320,
+        350
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "testdbg": {
+      "pos": [
+        540,
+        350
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hahello": {
+      "pos": [
+        80,
+        450
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hellodbg": {
+      "pos": [
+        320,
+        450
+      ],
+      "size": [
+        130,
+        34
+      ]
+    }
+  },
+  "configs": [
+    {
+      "id": "1b1ff863-cb83-4567-af04-4d720eee028b",
+      "type": "thingstudio/config/wifi",
+      "properties": {
+        "credentialName": "home-wifi",
+        "security": "password"
+      }
+    },
+    {
+      "id": "ef01cb90-dda3-4708-86a0-c7d52db02539",
+      "type": "thingstudio/config/mqtt-broker",
+      "properties": {
+        "credentialName": "home-assistant-mqtt"
+      }
+    }
+  ]
+}
