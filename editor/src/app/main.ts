@@ -1337,6 +1337,8 @@ let boardAtPrompt = false;
 let boardRestarting = false;
 // HELLO_REQUESTs sent and not yet answered. A HELLO that may be such a reply isn't taken as a restart.
 let helloRequestsPending = 0;
+// A HELLO_REQUEST the deploy path sent only to learn the board's libraries: its HELLO updates state silently.
+let inventoryHelloPending = 0;
 
 function updateDeployButtonEnabled(): void {
   el<HTMLButtonElement>("btnDeploy").disabled = !transport.isConnected || deployedClean || boardAtPrompt || boardRestarting;
@@ -3017,7 +3019,9 @@ async function runFirmwareFlash(): Promise<void> {
         appendFwLog(job);
       },
     });
-    const summary = doneLine(fwSelectedBuild());
+    const flashedBuild = hasFile ? undefined : fwSelectedBuild();
+    const flashedName = fwFile?.name ?? fwUploaded?.name;
+    const summary = doneLine(flashedBuild, flashedName);
     // Green and bold: "Flashed." in the same dim grey as the progress percentages read as one more status line
     // and got missed (Mike, 2026-10-25).
     el("fwProgress").className = "dialog-ok";
@@ -3630,8 +3634,9 @@ if (CAN_REACH_BOARD) {
         } else if (outcome.kind === "no-answer") {
           logLine(`[deploy timeout] no DEPLOY_ACK/DEPLOY_ERROR within ${outcome.timeoutMs}ms`, "err");
         } else if (outcome.kind === "deployed") {
-          // The board removes libraries the new flow doesn't use once it's running.
-          boardDependencies = { ...dependencies };
+          // The board removes the /lib libraries the new flow doesn't use, but keeps frozen ones; only it knows
+          // which are which, so the next Deploy asks (installFlowDependencies sends HELLO_REQUEST) instead of guessing.
+          boardDependencies = null;
           logLine("[deploy OK -- flow is running on the device]", "ok");
           logLine(formatMemoryLine(outcome.ack), "");
           // Only the real success path marks the button clean (Mike's ask,
