@@ -49,6 +49,9 @@ ${after}
   const path = join(dir, "_ha.py");
   writeFileSync(path, script);
   const output = execFileSync("python3", [path], {
+    // ts_ha keeps its record of announced entities in a relative ha_entities.json: run from the temp folder, so a
+    // test run leaves it there and not in the repository.
+    cwd: dir,
     env: { ...process.env, PYTHONPATH: `${PYMOCK}:${VENDOR}` },
     encoding: "utf8",
     timeout: 20_000,
