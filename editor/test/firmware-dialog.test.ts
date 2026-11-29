@@ -11,6 +11,7 @@ import {
   doneLine,
   flashBoard,
   jobLine,
+  needsRuntimeInstall,
   type FirmwareChoice,
   type FlashDeps,
 } from "../src/app/firmware-dialog.js";
@@ -238,6 +239,17 @@ describe("the dialog's lines", () => {
     expect(doneLine(custom)).toMatch(/runtime is already in this image/);
     expect(doneLine(custom)).toMatch(/boot script, main\.py/);
     expect(doneLine(custom)).toMatch(/Connect, then/);
+  });
+
+  it("treats a local Thingstudio image like the catalogue's and asks for Install runtime in a popup", () => {
+    // 2026-11-29: a locally built image flashed from the dialog said "Click Connect" and the next step was missed.
+    const local = "thingstudio-classic-esp32-15.2.1-263fdbe-dirty.bin";
+    expect(doneLine(undefined, local)).toMatch(/runtime is already in this image/);
+    expect(needsRuntimeInstall(undefined, local)).toBe(true);
+    expect(needsRuntimeInstall(BUILDS[0]!)).toBe(true);
+    expect(needsRuntimeInstall({ ...BUILDS[0]!, runtime: "none" })).toBe(false);
+    expect(needsRuntimeInstall(undefined, "ESP32_GENERIC-20251209-v1.27.0.bin")).toBe(false);
+    expect(needsRuntimeInstall(undefined)).toBe(false);
   });
 });
 

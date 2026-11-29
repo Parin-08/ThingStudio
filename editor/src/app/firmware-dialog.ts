@@ -140,14 +140,26 @@ export function jobLine(job: FirmwareJobState): string {
  * stock MicroPython build has no runtime at all, and a Thingstudio image carries one but still has no boot script,
  * so both need Install runtime -- and saying which is which stops the wrong message being the confident one. Order
  * matters: Connect comes first, because Install runtime talks to a connected board. */
-export function doneLine(build: FirmwareBuild | undefined): string {
-  if (build?.runtime === "install" && build.supplier === "thingstudio") {
+export function doneLine(build: FirmwareBuild | undefined, fileName?: string): string {
+  if ((build?.runtime === "install" && build.supplier === "thingstudio") || (!build && isThingstudioImageName(fileName))) {
     return "Flashed. Connect, then Tools → Install runtime… -- it writes only the boot script, main.py: the runtime is already in this image.";
   }
   if (build?.runtime === "install") {
     return "Flashed. The image has no Thingstudio runtime: Connect, then Tools → Install runtime….";
   }
   return "Flashed. Click Connect to start using the board.";
+}
+
+/** A local file named the way firmware/build.sh names its images (thingstudio-<target>-<version>-<sha>.bin): a
+ * Thingstudio image, which needs Install runtime for its boot script just like the catalogue's copy. */
+export function isThingstudioImageName(fileName: string | undefined): boolean {
+  return fileName !== undefined && /^thingstudio-.+\.bin$/i.test(fileName);
+}
+
+/** Whether the flash leaves a step the board can't run without: Install runtime. Shown as a popup, not only the
+ * dialog's last line, because that line was easy to miss (Mike, 2026-11-29). */
+export function needsRuntimeInstall(build: FirmwareBuild | undefined, fileName?: string): boolean {
+  return build?.runtime === "install" || (!build && isThingstudioImageName(fileName));
 }
 
 /** One line under the build lists: where they came from, and why the docs site's copy wasn't used if it wasn't
