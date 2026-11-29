@@ -277,6 +277,16 @@ ThingStudioMarketing repo, not here.
   (2) the Thingstudio custom images (classic ESP32, C3, C5) freeze the listener, so their users keep the toggle
   until the images are rebuilt and republished; (3) check the editor offers the reinstall to a 15.0.0 board.
 
+- **[P1]** **Rebuild, test, sign and publish every custom image with runtime 16.0.0, before that release ships --
+  new item, 2026-11-29.** 16.0.0's major bump makes `decideDeploy` refuse every board still on 15.x, and a custom
+  image cannot get out of it: on one, the runtime installer writes only `main.py`, so the frozen 15.x listener stays
+  and the refusal repeats. The boards that hit this are the C3, C5 and classic ESP32 users the Home Assistant page
+  and the custom-firmware page tell to flash that image. The advice the refusal gives -- `Click "Tools → Install
+  runtime…" to update the board's runtime, then Connect again.` -- is simply wrong for them (that wording predates
+  this branch; what is new is that a release would land every one of those boards on it). Finish the bump when CI has
+  built the images: `firmware/bench.py`, then `firmware/bench.py --catalogue vX.Y.Z`, tag, `firmware/publish.sh`
+  (`firmware/README.md`, "At every runtime bump").
+
 - **[P3]** **`machine.reset()` before each deploy, for a known-clean device state -- raised 2026-09-04, not
   scoped.** +3s deploy time, likely worth it. A full reset gets the clean-slate effect "a power cycle fixed
   it" confirmed. Not a one-liner: inserting a reset mid-handshake breaks the single-connection
@@ -463,6 +473,9 @@ ThingStudioMarketing repo, not here.
   bundle's version (`o.sw` = `ts_ha`'s `BUNDLE_VERSION`, "0.1.0") and leaves `dev.sw` out. Proposal: `o.sw` = the
   ThingStudio release, `dev.sw` = the device runtime version, read the way core owns. Needs Mike's wording before
   the spec changes; it also answers Extras core request #25.
+- **[P4] Check a Home Assistant flow in ThingStudio Web.** The packages are in Web's palette and their hooks run in
+  its WASI sandbox, but no WiFi + MQTT flow has been compiled and deployed from Web (the brief's §6). Until it has,
+  `docs/user-guide/home-assistant.md` says nothing about Web either way.
 - **[P5] Extras' core requests about HA.** #26 (`--describe` ignores custom nodes) is moot now that the nodes are
   core. Extras' `docs/core-requests/` rows still need marking superseded; Extras is frozen, so that is Mike's call
   rather than a change from here.
