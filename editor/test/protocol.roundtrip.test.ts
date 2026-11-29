@@ -26,7 +26,7 @@ const SAMPLE_MESSAGES: Message[] = [
     freeRamBytes: 168_000,
     // ESP-IDF heap (2026-09-25, runtime 5.1.0): an ESP32-family board reports it.
     freeIdfHeapBytes: 65_536,
-    largestIdfHeapBlockBytes: 31_744,
+    largestIdfHeapBlockBytes: 31_744, largestRamBlockBytes: 30_720,
     safeMode: false,
     hostname: null,
     chipId: null,
@@ -50,7 +50,7 @@ const SAMPLE_MESSAGES: Message[] = [
     freeFlashBytes: 757_760,
     freeRamBytes: 179_200,
     freeIdfHeapBytes: null, // not an ESP32
-    largestIdfHeapBlockBytes: null,
+    largestIdfHeapBlockBytes: null, largestRamBlockBytes: null,
     safeMode: true, // board in boot-loop safe mode (2026-09-23)
     // WiFi transport fields (2026-09-24): a board with a password set, listening.
     hostname: "ts-kitchen",
@@ -104,8 +104,8 @@ const SAMPLE_MESSAGES: Message[] = [
     wifiProvision: { selfProvision: true, allowReprovision: false },
     dependencies: { mqtt_as: "0123456789abcdef" },
   },
-  { type: "DEPLOY_ACK", freeFlashBytes: 3_400_000, freeRamBytes: 160_000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null },
-  { type: "DEPLOY_ACK", freeFlashBytes: 3_400_000, freeRamBytes: 160_000, freeIdfHeapBytes: 60_000, largestIdfHeapBlockBytes: 28_000 },
+  { type: "DEPLOY_ACK", freeFlashBytes: 3_400_000, freeRamBytes: 160_000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, largestRamBlockBytes: null },
+  { type: "DEPLOY_ACK", freeFlashBytes: 3_400_000, freeRamBytes: 160_000, freeIdfHeapBytes: 60_000, largestIdfHeapBlockBytes: 28_000, largestRamBlockBytes: 24_576 },
   { type: "DEPLOY_ERROR", code: "insufficient_space", message: "flow needs 12000 bytes flash, 8000 available" },
   { type: "VALUE_STREAM", nodeId: "n3", portId: "out0", payload: true, timestampMs: 1_723_000_000_123 },
   { type: "VALUE_STREAM", nodeId: "n4", portId: "out0", payload: 3.14, timestampMs: 1 },

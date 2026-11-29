@@ -20,6 +20,7 @@
         "freeRamBytes": 168000,
         "freeIdfHeapBytes": 65536,
         "largestIdfHeapBlockBytes": 31744,
+        "largestRamBlockBytes": null,
         "safeMode": false,
         "hostname": null,
         "chipId": null,
@@ -50,6 +51,7 @@
         "freeRamBytes": 179200,
         "freeIdfHeapBytes": null,
         "largestIdfHeapBlockBytes": null,
+        "largestRamBlockBytes": null,
         "safeMode": true,
         "hostname": "ts-kitchen",
         "chipId": "a0b1c2d3e4f5",
@@ -115,7 +117,8 @@
         "freeFlashBytes": 3400000,
         "freeRamBytes": 160000,
         "freeIdfHeapBytes": 60000,
-        "largestIdfHeapBlockBytes": 28000
+        "largestIdfHeapBlockBytes": 28000,
+        "largestRamBlockBytes": null
       },
       "frameHex": "005903a46c6672656552616d42797465731a000271006e66726565466c61736842797465731a0033e140706672656549646648656170427974657319ea6078186c61726765737449646648656170426c6f636b4279746573196d60"
     },
@@ -128,7 +131,8 @@
         "freeFlashBytes": 3400000,
         "freeRamBytes": 160000,
         "freeIdfHeapBytes": null,
-        "largestIdfHeapBlockBytes": null
+        "largestIdfHeapBlockBytes": null,
+        "largestRamBlockBytes": null
       },
       "frameHex": "002803a26c6672656552616d42797465731a000271006e66726565466c61736842797465731a0033e140"
     },

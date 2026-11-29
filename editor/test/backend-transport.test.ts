@@ -25,7 +25,7 @@ const HELLO: Message = {
   freeFlashBytes: 1000,
   freeRamBytes: 2000,
   freeIdfHeapBytes: null,
-  largestIdfHeapBlockBytes: null,
+  largestIdfHeapBlockBytes: null, largestRamBlockBytes: null,
   safeMode: false,
   hostname: null,
   chipId: null,

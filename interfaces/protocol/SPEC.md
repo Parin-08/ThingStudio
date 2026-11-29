@@ -111,6 +111,7 @@ renumbered.
 | `freeRamBytes` | uint | required |
 | `freeIdfHeapBytes` | uint | optional (ESP32 only) |
 | `largestIdfHeapBlockBytes` | uint | optional (ESP32 only) |
+| `largestRamBlockBytes` | uint | optional |
 | `safeMode` | bool | optional, default false |
 | `hostname` | string | optional |
 | `chipId` | string | optional |
@@ -119,6 +120,11 @@ renumbered.
 | `hasWifi` | bool | optional, default false |
 | `networkAddress` | string | optional |
 | `dependencies` | map string→string | optional |
+
+`largestRamBlockBytes` (added 2026-11-29, runtime 15.3.0; also in DEPLOY_ACK): the largest single block
+MicroPython's heap could allocate when the message was built, in bytes, to within 16. The board measures it by
+allocating, so it is reported on every port, not only ESP32. It is capped at 262144 (256 KB): a value at the cap
+means "at least this much". Absent from older runtimes, or when the measurement failed.
 
 `chipId` (added 2026-11-25, runtime 15.2.0): the board's factory identifier, as lower-case hex with no separators.
 It is `machine.unique_id()`, or, on a port where that comes back empty, a port-specific fallback: on the nRF52, the
@@ -143,6 +149,7 @@ appears in MQTT topics and Home Assistant ids).
 | `freeRamBytes` | uint | required |
 | `freeIdfHeapBytes` | uint | optional |
 | `largestIdfHeapBlockBytes` | uint | optional |
+| `largestRamBlockBytes` | uint | optional (see HELLO) |
 
 ### DEPLOY_ERROR — ← device
 | Field | Type | |

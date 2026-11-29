@@ -166,6 +166,11 @@
   .panel-action.console-level { right: 62px; display: flex; align-items: center; gap: 4px; color: var(--dim); }
   .panel-action.console-level select { font: inherit; font-size: 11px; background: var(--panel); color: var(--text);
     border: 1px solid var(--border); border-radius: 4px; padding: 1px 2px; }
+  .memory-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .memory-table td { padding: 2px 0; }
+  .memory-table td.value { text-align: right; font-variant-numeric: tabular-nums; }
+  .memory-table tr.low td { color: var(--bad); font-weight: 600; }
+  .memory-stamp { font-size: 11px; color: var(--dim); margin-top: 4px; }
   .panel .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
   .console-tools { margin: 8px 0 0; }
   #cmdInput { flex: 1 1 auto; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--border);
@@ -344,6 +349,13 @@
         <summary>Compiled source (preview)</summary>
         <button id="btnDownloadPython" class="panel-action" title="Save the generated Python as a .py file">Download .py</button>
         <div id="source-preview">—</div>
+      </details>
+
+      <details class="panel device-only" id="memoryPanel" open>
+        <summary>Board memory</summary>
+        <button id="btnRefreshMemory" class="panel-action" disabled title="Ask the board for fresh figures. Nothing goes in the console.">Refresh</button>
+        <table id="memoryTable" class="memory-table"></table>
+        <div id="memoryStamp" class="memory-stamp">Not connected</div>
       </details>
 
       <details class="panel" open>

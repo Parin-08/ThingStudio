@@ -426,6 +426,9 @@ def _validate_hello(obj, name):
         # WiFi join. Absent on other ports and on runtimes older than 5.1.0.
         "freeIdfHeapBytes": _expect_optional_non_negative_int(obj, "freeIdfHeapBytes", name),
         "largestIdfHeapBlockBytes": _expect_optional_non_negative_int(obj, "largestIdfHeapBlockBytes", name),
+        # Added 2026-11-29 (runtime 15.3.0): the largest block MicroPython's heap can allocate, capped at 256 KB,
+        # on every port (SPEC §5). Absent from older runtimes.
+        "largestRamBlockBytes": _expect_optional_non_negative_int(obj, "largestRamBlockBytes", name),
         # Added 2026-09-23: True when the listener skipped the saved flow after repeated failed
         # boots (listener.py's safe mode). Absent from older runtimes, meaning False.
         "safeMode": _expect_optional_bool(obj, "safeMode", name) or False,
@@ -501,6 +504,7 @@ def _validate_deploy_ack(obj, name):
         # Same optional ESP-IDF heap pair as HELLO (see _validate_hello).
         "freeIdfHeapBytes": _expect_optional_non_negative_int(obj, "freeIdfHeapBytes", name),
         "largestIdfHeapBlockBytes": _expect_optional_non_negative_int(obj, "largestIdfHeapBlockBytes", name),
+        "largestRamBlockBytes": _expect_optional_non_negative_int(obj, "largestRamBlockBytes", name),
     }
 
 

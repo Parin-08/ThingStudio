@@ -145,7 +145,8 @@ import {
 import { explainBackendConnectError } from "./connect-error-help.js";
 import { CONSOLE_LEVELS, consoleLevel, savedConsoleLevel, shownAt, type ConsoleLevel } from "./console-filter.js";
 import { NATIVE_ARCH_OPTIONS, inferNativeArch } from "./native-arch.js";
-import { formatMemoryLine } from "./memory-report.js";
+import { formatMemoryLine, type MemoryFigures } from "./memory-report.js";
+import { memoryRows, memoryStamp } from "./memory-panel.js";
 import { migrateI2cBusConfigs } from "../node-library/i2c-shared.js";
 import { BUILTIN_DEFINITION_FILES } from "../definitions/builtin.js";
 import { buildDefinitionSet, userDefinitionFiles, type DefinitionSet } from "../definitions/definitions.js";
@@ -1343,8 +1344,13 @@ let boardAtPrompt = false;
 let boardRestarting = false;
 // HELLO_REQUESTs sent and not yet answered. A HELLO that may be such a reply isn't taken as a restart.
 let helloRequestsPending = 0;
-// A HELLO_REQUEST the deploy path sent only to learn the board's libraries: its HELLO updates state silently.
-let inventoryHelloPending = 0;
+// A HELLO_REQUEST sent only for its figures -- the deploy path learning the board's libraries, or the Board
+// memory panel's Refresh: its HELLO updates state (and the panel) silently.
+let quietHelloPending = 0;
+let quietHelloSource: "connect" | "refresh" = "connect";
+// True from a Deploy click until it settles: the memory panel's Refresh waits, so its HELLO_REQUEST can't land
+// in the middle of a transfer.
+let deployRunning = false;
 
 function updateDeployButtonEnabled(): void {
   el<HTMLButtonElement>("btnDeploy").disabled = !transport.isConnected || deployedClean || boardAtPrompt || boardRestarting;
@@ -1443,7 +1449,7 @@ function cancelAllWaits(reason: string): void {
 // bump-discipline rule), so this is the level that actually stops an
 // unsafe DEPLOY rather than letting it crash on the device.
 // 2.0.0 (2026-09-23): EXEC, STOP_TO_PROMPT, safe mode. Must match listener.py's _RUNTIME_VERSION.
-const EDITOR_TARGET_VERSION: ProtocolVersion = { major: 15, minor: 2, patch: 1 }; // 15.2.1 2026-11-29: the runtime drops the old flow module before its deploy-time gc.collect(), matching runtime 15.2.1. Patch: no codegen change. 15.2.0 2026-11-25: HELLO's optional chipId (the board's factory id), matching runtime 15.2.0. Minor: no codegen change. 15.1.0 2026-11-09: the runtime leaves GPIO 10 alone unless the HIL rig marks the board (Discussions #19). Minor: no codegen change. 15.0.0 2026-11-03: flow libraries may be packages (board file names in folders, aioble/core.mpy), matching runtime 15.0.0; a 14.x board would refuse them as BadName mid-deploy. 14.1.0 2026-10-25: installing the runtime on a custom image (recognised by its frozen inventory module, deps_frozen) writes only /main.py -- pushing the core over the frozen copy would undo the image's memory saving; /main.py is now the same boot script for every install. Minor: no codegen change. 14.0.1 2026-10-24: the chip badge fix (library-only; no codegen change). 14.0.0 2026-10-24: GUI widget styles add arguments to the generated tsgui_* calls (chip, segments, switch/filled, caption, pill dot), so a styled flow needs the matching GUI libraries: codegen-visible -> major, matching runtime 14.0.0. Unstyled flows generate the old calls. 13.1.0 2026-10-24: piece transfers follow SPEC §7 (resend-safe pieces, offset 0 starts over, commit checks before replacing the saved flow); the editor's deploy and library sending moved to protocol/transfer.ts. Minor: no codegen change. 13.0.0 2026-10-23: the GUI draws by theme role, so a flow passes theme={...} to the GUI library instead of a four-colour tuple (codegen-visible -> major, matching runtime 13.0.0). 12.0.0 2026-10-22: deploy pieces are 5 KB (a 1 KB piece made deploys slow; a board that cannot take 5 KB is worth seeing, not hiding) and the editor no longer runs a recovery chain when a deploy doesn't fit -- the board's DEPLOY_ERROR is reported once with advice. Major: an 11.3 board may refuse a 5 KB piece, so decideDeploy must refuse up front instead of failing mid-transfer. 11.3.0 2026-10-22: chunked deploy (FLOW_PUT/FLOW_COMMIT) when the board has it -- a whole DEPLOY needs one contiguous block a split heap may not have; 11.2.0 2026-10-22: the board stopped a running flow it could not receive a DEPLOY over and the editor retried once (removed again in 12.0.0); 11.1.1 2026-10-22: frozen libraries stay in the board's index (remove_unused) -- patch, no codegen change; 11.1.0 2026-10-22: /lib ahead of frozen modules on sys.path (pushed library still overrides a custom image) -- minor, no codegen change; 11.0.0 2026-10-17: runtime.settings (device_settings.py), codegen-visible -> major; 10.1.0 2026-10-14: persisted paths follow the board's filesystem root (stm32/pyboard /flash) -- minor, no codegen change. 10.0.0 2026-10-11: new adc/encoder/neopixel nodes (vendored AADC/Encoder flow deps), codegen-visible -> major. 9.2.0 2026-10-08: DEPLOY_ERROR when the board has no room to receive a flow (minor, no codegen change); 9.1.0 2026-10-08: WiFi watcher leaves WiFi off unless wanted (minor, no codegen change); 9.0.0 2026-10-07: DEP_ACK per piece, so a USB-UART board isn't overrun; 8.0.0 2026-10-07: libraries sent in 1 KB pieces + DEP_COMMIT (a whole-library DEP_PUT hit MemoryError on a fragmented ESP32 heap); 7.0.0 2026-10-07: flow dependencies (DEP_PUT, DEPLOY.dependencies; libraries in /lib, installed per flow); 6.0.0 2026-09-26: bme280 driver on the board; 5.1.0 2026-09-25: startup reason (getattr, so 5.0.0 still runs it), ESP-IDF heap fields; 5.0.0 2026-09-25: mqtt_as active(True) guard; 4.0.0 2026-09-25: mqtt_as guard, ESP32 MQTT joins WiFi first; 3.0.0 2026-09-24: WiFi transport, SET_BOARD_SETTINGS
+const EDITOR_TARGET_VERSION: ProtocolVersion = { major: 15, minor: 3, patch: 0 }; // 15.3.0 2026-11-29: HELLO and DEPLOY_ACK carry largestRamBlockBytes (shown in the Board memory panel), matching runtime 15.3.0. Minor: an optional field, no codegen change. 15.2.1 2026-11-29: the runtime drops the old flow module before its deploy-time gc.collect(), matching runtime 15.2.1. Patch: no codegen change. 15.2.0 2026-11-25: HELLO's optional chipId (the board's factory id), matching runtime 15.2.0. Minor: no codegen change. 15.1.0 2026-11-09: the runtime leaves GPIO 10 alone unless the HIL rig marks the board (Discussions #19). Minor: no codegen change. 15.0.0 2026-11-03: flow libraries may be packages (board file names in folders, aioble/core.mpy), matching runtime 15.0.0; a 14.x board would refuse them as BadName mid-deploy. 14.1.0 2026-10-25: installing the runtime on a custom image (recognised by its frozen inventory module, deps_frozen) writes only /main.py -- pushing the core over the frozen copy would undo the image's memory saving; /main.py is now the same boot script for every install. Minor: no codegen change. 14.0.1 2026-10-24: the chip badge fix (library-only; no codegen change). 14.0.0 2026-10-24: GUI widget styles add arguments to the generated tsgui_* calls (chip, segments, switch/filled, caption, pill dot), so a styled flow needs the matching GUI libraries: codegen-visible -> major, matching runtime 14.0.0. Unstyled flows generate the old calls. 13.1.0 2026-10-24: piece transfers follow SPEC §7 (resend-safe pieces, offset 0 starts over, commit checks before replacing the saved flow); the editor's deploy and library sending moved to protocol/transfer.ts. Minor: no codegen change. 13.0.0 2026-10-23: the GUI draws by theme role, so a flow passes theme={...} to the GUI library instead of a four-colour tuple (codegen-visible -> major, matching runtime 13.0.0). 12.0.0 2026-10-22: deploy pieces are 5 KB (a 1 KB piece made deploys slow; a board that cannot take 5 KB is worth seeing, not hiding) and the editor no longer runs a recovery chain when a deploy doesn't fit -- the board's DEPLOY_ERROR is reported once with advice. Major: an 11.3 board may refuse a 5 KB piece, so decideDeploy must refuse up front instead of failing mid-transfer. 11.3.0 2026-10-22: chunked deploy (FLOW_PUT/FLOW_COMMIT) when the board has it -- a whole DEPLOY needs one contiguous block a split heap may not have; 11.2.0 2026-10-22: the board stopped a running flow it could not receive a DEPLOY over and the editor retried once (removed again in 12.0.0); 11.1.1 2026-10-22: frozen libraries stay in the board's index (remove_unused) -- patch, no codegen change; 11.1.0 2026-10-22: /lib ahead of frozen modules on sys.path (pushed library still overrides a custom image) -- minor, no codegen change; 11.0.0 2026-10-17: runtime.settings (device_settings.py), codegen-visible -> major; 10.1.0 2026-10-14: persisted paths follow the board's filesystem root (stm32/pyboard /flash) -- minor, no codegen change. 10.0.0 2026-10-11: new adc/encoder/neopixel nodes (vendored AADC/Encoder flow deps), codegen-visible -> major. 9.2.0 2026-10-08: DEPLOY_ERROR when the board has no room to receive a flow (minor, no codegen change); 9.1.0 2026-10-08: WiFi watcher leaves WiFi off unless wanted (minor, no codegen change); 9.0.0 2026-10-07: DEP_ACK per piece, so a USB-UART board isn't overrun; 8.0.0 2026-10-07: libraries sent in 1 KB pieces + DEP_COMMIT (a whole-library DEP_PUT hit MemoryError on a fragmented ESP32 heap); 7.0.0 2026-10-07: flow dependencies (DEP_PUT, DEPLOY.dependencies; libraries in /lib, installed per flow); 6.0.0 2026-09-26: bme280 driver on the board; 5.1.0 2026-09-25: startup reason (getattr, so 5.0.0 still runs it), ESP-IDF heap fields; 5.0.0 2026-09-25: mqtt_as active(True) guard; 4.0.0 2026-09-25: mqtt_as guard, ESP32 MQTT joins WiFi first; 3.0.0 2026-09-24: WiFi transport, SET_BOARD_SETTINGS
 
 // This editor's own device-runtime/src git SHA, injected at build/dev-
 // server-start time by vite.config.ts's `define` (see that file,
@@ -1511,13 +1517,14 @@ const transportEvents: TransportEvents = {
       if (advice) logAdvice("[mqtt]", advice, "err");
     }
     if (message.type === "NODE_STATUS") handleNodeStatus(message.nodeId, message.state, message.text);
-    if (message.type === "HELLO" && inventoryHelloPending > 0) {
+    if (message.type === "HELLO" && quietHelloPending > 0) {
       // The HELLO_REQUEST installFlowDependencies sends only to learn the board's libraries: state only, none of the connect-time
       // lines, which would otherwise repeat on every Deploy.
       lastHelloVersion = message.runtimeVersion;
       lastHelloChipType = message.chipType;
       lastHello = message;
       boardDependencies = message.dependencies ? { ...message.dependencies } : null;
+      showMemoryPanel(message, quietHelloSource);
     } else if (message.type === "HELLO") {
       if (message.safeMode) {
         logAdvice(
@@ -1562,6 +1569,7 @@ const transportEvents: TransportEvents = {
       lastHello = message;
       boardDependencies = message.dependencies ? { ...message.dependencies } : null;
       logLine(formatMemoryLine(message), "");
+      showMemoryPanel(message, "connect");
       logWifiStatus(message);
     }
     transferSession.receive(message);
@@ -1676,6 +1684,7 @@ function setConnectedUi(connected: boolean): void {
   if (!connected) {
     boardAtPrompt = false;
     lastHello = null;
+    clearMemoryPanel();
   }
   updateBoardSettingsButton();
   updateBoardToolsUi();
@@ -1687,6 +1696,35 @@ function setConnectedUi(connected: boolean): void {
   // the real source of truth for that, not this button's own state).
   if (connected) deployedClean = false;
   updateDeployButtonEnabled();
+}
+
+/** The sidebar's Board memory panel (memory-panel.ts decides the rows): the latest HELLO or DEPLOY_ACK figures,
+ * so free memory and largest block don't get lost in the console (Mike, 2026-11-29). */
+function showMemoryPanel(m: MemoryFigures, source: "connect" | "deploy" | "refresh"): void {
+  const table = el("memoryTable");
+  table.replaceChildren();
+  for (const row of memoryRows(m)) {
+    const tr = document.createElement("tr");
+    if (row.low) tr.className = "low";
+    tr.title = row.title;
+    const label = document.createElement("td");
+    label.textContent = row.label;
+    const value = document.createElement("td");
+    value.className = "value";
+    value.textContent = row.value;
+    tr.append(label, value);
+    table.append(tr);
+  }
+  el("memoryStamp").textContent = memoryStamp(source, new Date());
+}
+
+function clearMemoryPanel(): void {
+  el("memoryTable").replaceChildren();
+  el("memoryStamp").textContent = "Not connected";
+}
+
+function updateMemoryRefreshButton(): void {
+  el<HTMLButtonElement>("btnRefreshMemory").disabled = !transport.isConnected || deployRunning || boardAtPrompt;
 }
 
 /** For the Disconnect button's tooltip: how this editor is connected. */
@@ -3380,13 +3418,13 @@ async function installFlowDependencies(source: string): Promise<Record<string, s
     try {
       const helloP = waitForMessage((m) => m.type === "HELLO", 3000);
       helloRequestsPending += 1;
-      inventoryHelloPending += 1;
+      quietHelloPending += 1;
       try {
         await transport.send({ type: "HELLO_REQUEST" });
         await helloP; // the HELLO handler sets boardDependencies
       } finally {
         helloRequestsPending -= 1;
-        inventoryHelloPending -= 1;
+        quietHelloPending -= 1;
       }
     } catch {
       // No answer: send everything below.
@@ -3517,6 +3555,8 @@ if (CAN_REACH_BOARD) {
   el("btnDeploy").addEventListener("click", async () => {
     const btn = el<HTMLButtonElement>("btnDeploy");
     btn.disabled = true;
+    deployRunning = true;
+    updateMemoryRefreshButton();
     clearNodeHighlights(); // stale red from a previous failed attempt shouldn't linger past a new one
     clearNodeStatuses(); // Mike's "clear all statuses on every redeploy" call -- same staleness reasoning, one state field over
     try {
@@ -3662,6 +3702,7 @@ if (CAN_REACH_BOARD) {
           boardDependencies = null;
           logLine("[deploy OK -- flow is running on the device]", "ok");
           logLine(formatMemoryLine(outcome.ack), "");
+          showMemoryPanel(outcome.ack, "deploy");
           // Only the real success path marks the button clean (Mike's ask,
           // 2026-09-09) -- a DEPLOY_ERROR or a timeout both mean the
           // device does NOT have this flow running, so the button must stay
@@ -3672,7 +3713,30 @@ if (CAN_REACH_BOARD) {
         logLine(`[deploy failed] ${err instanceof Error ? err.message : String(err)} before confirming the deploy. Connect again and check its status.`, "err");
       }
     } finally {
+      deployRunning = false;
+      updateMemoryRefreshButton();
       updateDeployButtonEnabled();
+    }
+  });
+
+  // Board memory panel: fresh figures without console lines (a quiet HELLO_REQUEST; no protocol change).
+  el("btnRefreshMemory").addEventListener("click", async () => {
+    if (!transport.isConnected || deployRunning || boardAtPrompt) return;
+    el<HTMLButtonElement>("btnRefreshMemory").disabled = true;
+    const helloP = waitForMessage((m) => m.type === "HELLO", 3000);
+    helloRequestsPending += 1;
+    quietHelloPending += 1;
+    quietHelloSource = "refresh";
+    try {
+      await transport.send({ type: "HELLO_REQUEST" });
+      await helloP; // the HELLO handler fills the panel
+    } catch {
+      el("memoryStamp").textContent = "No answer from the board. Check its status, or reconnect.";
+    } finally {
+      helloRequestsPending -= 1;
+      quietHelloPending -= 1;
+      quietHelloSource = "connect";
+      updateMemoryRefreshButton();
     }
   });
 
@@ -3710,6 +3774,7 @@ const RESTART_BACK_MS = 20000; // a restart's boot HELLO: boot, the 3 s window, 
 
 function updateBoardToolsUi(): void {
   const connected = transport.isConnected;
+  updateMemoryRefreshButton();
   el<HTMLInputElement>("cmdInput").disabled = !connected;
   el<HTMLButtonElement>("btnSendCmd").disabled = !connected;
   el<HTMLButtonElement>("btnStopToPrompt").disabled = !connected;

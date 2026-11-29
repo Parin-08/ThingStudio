@@ -163,6 +163,10 @@ export interface HelloMessage {
    * on other ports and on older runtimes. */
   readonly freeIdfHeapBytes: number | null;
   readonly largestIdfHeapBlockBytes: number | null;
+  /** Added 2026-11-29 (runtime 15.3.0): the largest block the MicroPython heap could allocate, measured on every
+   * port and capped at 262144 (a value at the cap means "at least"). What decides whether a flow or library fits
+   * a split heap, where freeRamBytes can't. Null from older runtimes. */
+  readonly largestRamBlockBytes: number | null;
   /** Added 2026-09-23: the board skipped its saved flow after repeated failed boots (listener.py's
    * safe mode). False when absent -- a runtime older than 2.0.0 never sends it. */
   readonly safeMode: boolean;
@@ -247,6 +251,8 @@ export interface DeployAckMessage {
   /** Same optional ESP-IDF heap pair as HelloMessage, measured after the new flow started. */
   readonly freeIdfHeapBytes: number | null;
   readonly largestIdfHeapBlockBytes: number | null;
+  /** Same as HelloMessage's, measured after the new flow started. */
+  readonly largestRamBlockBytes: number | null;
 }
 
 /** Device -> editor: deploy failed. "A structured compile/space error" (§13). */

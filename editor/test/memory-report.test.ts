@@ -3,14 +3,20 @@ import { formatMemoryLine } from "../src/app/memory-report.js";
 
 describe("formatMemoryLine", () => {
   it("shows MicroPython RAM only when the board sends no ESP-IDF figures", () => {
-    expect(formatMemoryLine({ freeRamBytes: 120_000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null })).toBe(
+    expect(formatMemoryLine({ freeRamBytes: 120_000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, largestRamBlockBytes: null })).toBe(
       "[memory] MicroPython 117 KB free",
     );
   });
 
   it("adds the ESP-IDF heap and its largest block on ESP32-family boards", () => {
-    expect(formatMemoryLine({ freeRamBytes: 120_000, freeIdfHeapBytes: 65_536, largestIdfHeapBlockBytes: 31_744 })).toBe(
+    expect(formatMemoryLine({ freeRamBytes: 120_000, freeIdfHeapBytes: 65_536, largestIdfHeapBlockBytes: 31_744, largestRamBlockBytes: null })).toBe(
       "[memory] MicroPython 117 KB free · ESP-IDF heap 64 KB free, largest block 31 KB",
+    );
+  });
+
+  it("adds MicroPython's largest block when the board reports it (runtime 15.3.0, any port)", () => {
+    expect(formatMemoryLine({ freeRamBytes: 120_000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, largestRamBlockBytes: 40_960 })).toBe(
+      "[memory] MicroPython 117 KB free, largest block 40 KB",
     );
   });
 });

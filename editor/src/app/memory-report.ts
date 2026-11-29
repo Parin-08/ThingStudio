@@ -10,16 +10,20 @@ export interface MemoryFigures {
   readonly freeRamBytes: number;
   readonly freeIdfHeapBytes: number | null;
   readonly largestIdfHeapBlockBytes: number | null;
+  /** The largest block MicroPython's heap can allocate (runtime 15.3.0, every port), or null. */
+  readonly largestRamBlockBytes: number | null;
 }
 
 function kb(bytes: number): string {
   return `${Math.round(bytes / 1024)} KB`;
 }
 
-/** "[memory] MicroPython 118 KB free · ESP-IDF heap 64 KB free, largest block 31 KB". The ESP-IDF part is
- * left out when the board doesn't report it (not ESP32, or a runtime older than 5.1.0). */
+/** "[memory] MicroPython 118 KB free, largest block 40 KB · ESP-IDF heap 64 KB free, largest block 31 KB". Each
+ * part is left out when the board doesn't report it (MicroPython's largest block: runtimes older than 15.3.0;
+ * ESP-IDF: not ESP32, or older than 5.1.0). The Board memory panel (memory-panel.ts) shows the same figures. */
 export function formatMemoryLine(m: MemoryFigures): string {
   let line = `[memory] MicroPython ${kb(m.freeRamBytes)} free`;
+  if (m.largestRamBlockBytes !== null) line += `, largest block ${kb(m.largestRamBlockBytes)}`;
   if (m.freeIdfHeapBytes !== null) {
     line += ` · ESP-IDF heap ${kb(m.freeIdfHeapBytes)} free`;
     if (m.largestIdfHeapBlockBytes !== null) line += `, largest block ${kb(m.largestIdfHeapBlockBytes)}`;

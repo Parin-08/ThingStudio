@@ -34,11 +34,11 @@ function harness(board: Board, options: { isRestartHello?: () => boolean; send?:
 const flowAck = (offset: number, ok = true, code: string | null = null, error: string | null = null): Message => ({
   type: "FLOW_ACK", offset, ok, code, error,
 });
-const deployAck: Message = { type: "DEPLOY_ACK", freeFlashBytes: 1000, freeRamBytes: 2000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null };
+const deployAck: Message = { type: "DEPLOY_ACK", freeFlashBytes: 1000, freeRamBytes: 2000, freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, largestRamBlockBytes: null };
 const hello = (deployId: string | null): Message => ({
   type: "HELLO", chipType: "esp32", runtimeVersion: { major: 13, minor: 1, patch: 0 }, runtimeBuild: null,
   currentFlowName: deployId ? "f" : null, currentFlowDeployId: deployId, freeFlashBytes: 1, freeRamBytes: 1,
-  freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, safeMode: false, hostname: null, chipId: null, authRequired: false,
+  freeIdfHeapBytes: null, largestIdfHeapBlockBytes: null, largestRamBlockBytes: null, safeMode: false, hostname: null, chipId: null, authRequired: false,
   authScheme: null, hasWifi: false, networkAddress: null, dependencies: null,
 });
 const COMMIT = { flowName: "f", deployId: "d1", wifiProvision: null, dependencies: null, staticData: null };

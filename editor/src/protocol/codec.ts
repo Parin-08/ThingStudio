@@ -403,6 +403,7 @@ function validateHello(obj: Record<string, unknown>): Omit<HelloMessage, "type">
     freeRamBytes: expectNonNegativeInt(obj, "freeRamBytes", "HELLO"),
     freeIdfHeapBytes: expectOptionalNonNegativeInt(obj, "freeIdfHeapBytes", "HELLO"),
     largestIdfHeapBlockBytes: expectOptionalNonNegativeInt(obj, "largestIdfHeapBlockBytes", "HELLO"),
+    largestRamBlockBytes: expectOptionalNonNegativeInt(obj, "largestRamBlockBytes", "HELLO"),
     safeMode: expectOptionalBool(obj, "safeMode", "HELLO") ?? false,
     hostname: expectOptionalString(obj, "hostname", "HELLO"),
     chipId: expectOptionalString(obj, "chipId", "HELLO"),
@@ -431,6 +432,7 @@ function validateDeployAck(obj: Record<string, unknown>): Omit<DeployAckMessage,
     freeRamBytes: expectNonNegativeInt(obj, "freeRamBytes", "DEPLOY_ACK"),
     freeIdfHeapBytes: expectOptionalNonNegativeInt(obj, "freeIdfHeapBytes", "DEPLOY_ACK"),
     largestIdfHeapBlockBytes: expectOptionalNonNegativeInt(obj, "largestIdfHeapBlockBytes", "DEPLOY_ACK"),
+    largestRamBlockBytes: expectOptionalNonNegativeInt(obj, "largestRamBlockBytes", "DEPLOY_ACK"),
   };
 }
 

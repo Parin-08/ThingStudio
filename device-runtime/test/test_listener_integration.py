@@ -189,6 +189,9 @@ def test_hello_sent_on_boot():
             assert msg["dependencies"] == {}, msg["dependencies"]  # fresh board: no flow libraries yet
             assert isinstance(msg["freeRamBytes"], int) and msg["freeRamBytes"] > 0
             assert msg["freeIdfHeapBytes"] is None and msg["largestIdfHeapBlockBytes"] is None  # not an ESP32
+            # Measured on every port (15.3.0): a real block, no bigger than what's free, within the probe's cap.
+            block = msg["largestRamBlockBytes"]
+            assert isinstance(block, int) and 0 < block <= min(msg["freeRamBytes"], 262144) + 16, (block, msg["freeRamBytes"])
             # WiFi transport fields (2026-09-24): fresh board -> generated hostname, no password.
             assert msg["hostname"].startswith("ts-"), msg["hostname"]
             assert msg["authRequired"] is False and msg["authScheme"] == "none"
