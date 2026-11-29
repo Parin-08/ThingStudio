@@ -4,6 +4,8 @@ Status: index, 2026-10-31. One line per briefing — the file names its own sess
 files to re-enter current work. The per-session handoff rules that produce these files live in
 `AGENTS.md` ("Handoff/briefing note filenames"). Archive location: `briefings-archive/`.
 
+To pick the next piece of work, start from `BACKLOG.md` (one row per scoped initiative), not this index.
+
 ## Live — active handoffs and open threads
 
 - `landing-page-review-and-feedback-ask-briefing.md` — 2026-11-16 — outside review of thingstudio.net; replace the

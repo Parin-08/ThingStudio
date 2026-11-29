@@ -1,0 +1,59 @@
+# Initiatives backlog
+
+Status: index, started 2026-11-28. One row per **scoped initiative**, meaning a piece of work big enough to have
+its own scoping doc. The point is to let Mike pick the next one. Item-level work (bugs, small fixes, P1–P5) stays in
+`outstanding-items.md`. Launch gates stay in `road-to-mvp.md` and the "Launch MVP" section of
+`outstanding-items.md`. Session handoffs stay in `BRIEFINGS.md`.
+
+**Keep it current:** when a scoping doc is written, or its status changes (decided, started, shipped, parked),
+update its row in the same change. Docs marked *(project)* live only in the claude.ai ThingStudio project
+(`claude/<name>`), not in this repo.
+
+Size is a rough guess: **S** = a session or two, **M** = several sessions, **L** = a multi-week line of work.
+
+## In progress
+
+| Initiative | Where it stands | Size left | Waiting on | Doc |
+|---|---|---|---|---|
+| **Home Assistant integration** (Extras) | Phase 1 mostly done: spec v1.1, `ts_ha`, all six entity nodes, example flow, part of the C3 hardware pass. Open: 1.6 shared hook code, 1.7 tests, the rest of 1.9 (restarts, rename, heap, Freenove S3), 1.10 node pages. Then Phase S (native API spike), 2 (first install), 3–4 (inbound). | M | Run from the Extras project, not here | Extras `docs/working-notes/home-assistant-implementation-plan.md` |
+| **Remote displays** | Provisional design and principles decided (2026-11-06). There's a spike branch (`remote-display-spike`), but no results note on `main`. MVP or post-MVP is to be decided from the spike results. | L | Spike results, then the decision session (9 questions) | `remote-display-scoping.md`, `remote-display-spike-briefing.md`, `decisions/remote-display.md` |
+| **Firmware release pipeline** | Step 1 (CI builds) and step 2 (`firmware/bench.py`) built. Step 3 (Release attaches the CI images instead of `publish.sh`) not built per the doc, though `416f886` moved the demo mirror to CI images. Check before starting. | S | Nothing | `firmware-pipeline-scoping.md` |
+| **Device performance bench** | Kit and Pico logic analyser written (2026-11-14). Next: run it on the VM with USB passthrough (S3, Pico W, C3), then the flow suite and a results note. | S–M | Hardware time | `device-performance-bench-brief.md` |
+
+## Scoped, ready to pick
+
+| Initiative | What it is | Size | Waiting on | Doc |
+|---|---|---|---|---|
+| **Core repo split + `main.ts` refactor** | Split `main.ts` (4,017 lines) into modules. Move the WASM tools and `pocs/` out, then firmware, then the device runtime, each behind `interfaces/` specs, its own CI, and releases. | M (`main.ts`), L (whole split) | 7 decisions | `core-repo-split-scoping.md` *(project)* |
+| **App launcher** (macOS menu bar, Windows tray) | Double-click ThingStudio App: a supervisor plus tray icon, a DMG on macOS, an installer on Windows, Start at login. Rest of the shape decided 2026-11-25. | M–L | Windows install route (recommendation: Inno Setup installer); the macOS toolkit after a spike | `app-launcher-scoping.md` *(project)* |
+| **Your own frozen image** (user libraries part B) | `build.sh --libraries <dir>` freezes a user's libraries, indexed so Deploy sends nothing; named `user-…`, never publishable. Part A (sending your own libraries) shipped in 0.14.0. | S–M | Image naming (question 5) | `user-libraries-and-frozen-builds-scoping.md` |
+| **Device settings store** | A persistent, device-wide key/value store for application values (node state, settings, sharing between nodes), with flowName namespacing. Agreed to come before the volatile context model. | M | Runtime API addition (needs Mike's OK) | `device-settings-store-scoping.md` |
+| **Custom display nodes for `gui_screen`** | A screen takes size and format from any display node, not only `display_spi` (today found by type in three places). | S | A node-descriptor key (needs Mike's OK) | `custom-display-node-scoping.md` |
+| **GUI grid layout, steps 3–4** | Steps 1–2 (grid model, re-authored flows) done 2026-10-24. Left: the outline editor's lattice view and span controls, then docs. | M | Open questions in the doc | `gui-grid-layout-scoping.md` |
+| **Network-family flow context** | Flow-context parity for the network nodes. Marked on hold for the compile-hook spike, which was done 2026-10-18, and hooks are built. Probably unblocked; re-read before starting. | S–M | A re-check | `network-family-flow-context-scoping.md` |
+| **One approval rule for dependencies** (process) | Extend the npm flag-and-approve rule to PyPI, GitHub Actions and vendored binaries. More relevant if repos split. | S | Mike's yes/no | `dependency-rule-proposal.md` |
+| **DSP signal chains** | DMA/I2S/FIFO sampling nodes processing in blocks (filter, FFT, features, classification: emlearn and friends) before ordinary nodes. | L | Everything: scoping only, interface changes need specs | `dsp-signal-chain-scoping.md` |
+
+## Ideas (musings, nothing decided)
+
+| Idea | Gist | Builds on | Doc |
+|---|---|---|---|
+| **Free the old flow before deploy** (GC) | Commit already cancels tasks, runs cleanups, forgets library modules and calls `gc.collect()`, but `_flow` stays in `sys.modules` until just before `import _flow` (`listener.py` `_deploy_flow`), so that collect can't free the old flow's globals (a GUI framebuffer lives there, 11.2.1) and the "bytes free after stopping the previous flow" figure is understated. Small fix done in runtime 15.2.1 (2026-11-29, drops `_flow` before the collect; tests 26/26, CYD redeploys fine, `1879a424`; MQTT -> GUI on the CYD was really failing on re-sent frozen libraries, fixed in the editor, `e2b44adb`). Bigger questions: free the old flow *before* the pieces arrive (reverses 12.0.0's "leave the running flow alone", Mike 2026-10-22; failure then leaves no flow, so fall back to the saved `.mpy`), or write to flash and reset (`reset-before-deploy.md`, open since 2026-09-04). GC doesn't touch ESP-IDF memory, so the C3 power-cycle advice likely stays. Measure free heap and largest block before/after first. Raised 2026-11-29. | Deploy path, runtime 12.0.0 | `outstanding-items/reset-before-deploy.md`, `wlan-state-not-torn-down-on-redeploy.md` |
+| **À la carte images** | Pick components from a curated menu and get a custom MicroPython + ThingStudio image, for RAM and flash. | Frozen image (above), firmware pipeline | `a-la-carte-images-scoping.md` |
+| **Pi + Pico appliance** | Node-RED on a Pi for the heavy work, ThingStudio on a Pico for pins and timing: "flow programming all the way down". | HA, à la carte | `pi-plus-pico-appliance-scoping.md` |
+| **Visitor camera and annunciator** | Mike's personal project; a possible first use for the Pi + Pico appliance. | Pi + Pico | `visitor-camera-annunciator-scoping.md` |
+| **CYD wall panel for Home Assistant** | Kept separate and later (HA decision 2). | HA phase 1, GUI | HA implementation plan |
+| **Native phone app** | DNS-SD discovery, BLE transport, QR pairing. | Remote displays | `remote-display-scoping.md` "Later" |
+
+## Parked investigations
+
+| What | State | Doc |
+|---|---|---|
+| ESP32-S3 USB serial "large messages mangled" | Not reproduced (2026-11-07); output clean unless DTR is held low. Start here if it comes back. | `s3-usb-serial-mangling-investigation.md` *(project)* |
+
+## Shipped recently (move rows here, then drop them after a release or two)
+
+- **User libraries and custom-node bundles** (part A): 0.14.0.
+- **ThingStudio Web** (online editor over Web Serial, Set up a board): 0.13.0. `online-editor-webserial-briefing.md`.
+- **AI authoring doc**: `docs/user-guide/ai-authoring.md`.
+- **Chip temperature node**: Mike's custom-nodes folder (C5 and S3 hardware checks pending).
