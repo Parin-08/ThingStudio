@@ -89,6 +89,11 @@ Piping a downloaded script into a shell (`curl ... | sh`, `irm ... | iex`) is wi
 docs give an installer one-liner, give a plain download (the GitHub releases page) alongside it as an equal choice,
 and say how to read the script before running it. Mike, 2026-10-01.
 
+## The first ten minutes
+
+The first 10 minutes of a user's encounter with ThingStudio are the most vital. If what you are doing affects that,
+read `docs/first-ten-minutes.md`. Mike, 2026-11-30.
+
 ## Any work that impacts the user experience should update the user documentation to reflect that.
 
 ## Read the user manual before the code
@@ -291,6 +296,13 @@ correctly? If yes — even for only some node types — bump `major`. That's the
 bump" for changes with no codegen-visible effect at all. This is blunter than textbook semver — most additions end
 up `major` — a known, accepted cost; if the granularity becomes a real pain, revisit `decideDeploy` itself, don't
 quietly under-bump. Origin (the `register_trigger` bug): `learnings/micropython-device-runtime.md`.
+
+**A major bump and the firmware images:** a ThingStudio firmware image carries its runtime frozen in, and Install
+runtime on it writes only `/main.py`, so it can't change the version. Every target in `firmware/targets/` therefore
+needs a new image built, benched and recorded at the new runtime before the release (`release.yml` refuses the
+tag otherwise: `tools/firmware_targets.py current`). Until then, a ThingStudio image from `/setup` or Install
+firmware carries the previous major, and the editor at HEAD refuses to deploy to it: test a bumped runtime on stock
+MicroPython plus Install runtime (2026-11-30, 15.2.0 image under a 16.0.0 editor).
 
 **Automatic backstop, non-blocking:** `test-flows/deploy_runtime.py` stamps a board with a git SHA of
 `device-runtime/src`; the board echoes it back in HELLO as `runtimeBuild`; the editor warns on mismatch
