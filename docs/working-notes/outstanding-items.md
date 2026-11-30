@@ -298,6 +298,23 @@ ThingStudioMarketing repo, not here.
   this branch; what is new is that a release would land every one of those boards on it). Finish the bump when CI has
   built the images: `firmware/bench.py`, then `firmware/bench.py --catalogue vX.Y.Z`, tag, `firmware/publish.sh`
   (`firmware/README.md`, "At every runtime bump").
+  **2026-11-30:** the 16.0.0 images are benched and recorded in `tested.json` for all three targets (classic ESP32
+  and C3 from CI at `02d11a4`; the C5 took several tries, see the next item), and the catalogue step is done. Still
+  to do: push, tag (`v0.16.0` assumed), `firmware/publish.sh v0.16.0`, then `--publish`. The catalogue URLs answer
+  404 until the release is published, so do not leave a gap between the push and `--publish`.
+
+- **[P3]** **`firmware/bench.py` on the ESP32-C5-340X: a good flash looks like a failed one -- new item,
+  2026-11-30.** The CH340E cannot reset the board, so after a good flash it stays in the ROM bootloader and
+  `install.sh` dies with "image written, but the board is still in its bootloader". `bench.py` then prints the
+  target's `flashing` hint (hold BOOT, press RESET), which is the wrong advice for this case and put the board back in
+  the bootloader; and its `m` ("main.py only") option copies `main.py` before asking for the unplug/replug that
+  `bench.json` says this board needs. What works by hand: unplug and replug without BOOT, wait ten seconds, then
+  choose `m`. A patch is drafted (`install.sh` exits 3 for "image written, no restart"; `bench.py` keys off that,
+  shows no flashing hint and asks for the replug before and after the copy); it has been syntax-checked only, never
+  run on a board, and was handed to Mike on 2026-11-30 -- confirm whether it was applied. Related trap: running
+  `firmware/bench.py --images-from firmware/out` flashes whatever is newest in `firmware/out/<target>/`, which here
+  was the 15.2.0 C5 image, so the bench stopped at "HELLO says runtime 15.2.0, expected 16.0.0". Without
+  `--images-from` it fetches CI's image for the current HEAD (clean tree needed).
 
 - **[P3]** **`machine.reset()` before each deploy, for a known-clean device state -- raised 2026-09-04, not
   scoped.** +3s deploy time, likely worth it. A full reset gets the clean-slate effect "a power cycle fixed
