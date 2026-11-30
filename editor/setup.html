@@ -19,6 +19,9 @@
   p { margin: 8px 0; }
   a { color: var(--accent); }
   .dim { color: var(--dim); font-size: 13px; }
+  /* Something the reader has to act on (Mike, 2026-11-30: grey read as "skip this"). Full-size text, marked by a bar. */
+  .tip { border-left: 3px solid var(--warn); padding: 2px 0 2px 12px; color: var(--warn); }
+  .tip:empty { display: none; }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; margin: 16px 0; }
   .choices { display: flex; gap: 12px; flex-wrap: wrap; }
   button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
@@ -36,6 +39,10 @@
   .err { color: var(--bad); }
   .warn { color: var(--warn); }
   [hidden] { display: none !important; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--accent); border-radius: 8px;
+    padding: 18px 20px; max-width: 480px; }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+  dialog h2 { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -43,7 +50,7 @@
   <h1>Set up a board</h1>
   <p>This page puts MicroPython on a board so ThingStudio can use it. It runs in your browser: the board is reached
     over the USB cable, and nothing is sent anywhere.</p>
-  <p class="dim">Writing a new image erases everything on the board, including a flow and its settings.</p>
+  <p class="tip">Writing a new image erases everything on the board, including a flow and its settings.</p>
 
   <p id="noSerial" class="panel warn" hidden>This browser can't reach a USB board. Use Chrome or Edge on a desktop
     computer. A Pico or nRF52 board still works from any browser: choose it below and drag the file it gives you.</p>
@@ -56,14 +63,14 @@
 
   <section id="esp" class="panel" hidden>
     <p>Plug the board in with a USB cable that carries data, then click Connect and pick its port.</p>
-    <p class="dim">If the port doesn't appear, or Connect fails: hold the BOOT button, tap RESET, release BOOT, and try
+    <p class="tip">If the port doesn't appear, or Connect fails: hold the BOOT button, tap RESET, release BOOT, and try
       again. Some boards need a USB serial driver first.</p>
     <button id="btnConnect" class="primary">Connect</button>
     <div id="espChosen" hidden>
       <p id="chipLine"></p>
       <label for="espBuild">Image to write</label>
       <select id="espBuild"></select>
-      <p id="espNote" class="dim"></p>
+      <p id="espNote" class="tip"></p>
       <label class="check"><input type="checkbox" id="espConfirm" /> <span>I understand this erases everything on the
         board.</span></label>
       <button id="btnWrite" class="primary" disabled>Write it</button>
@@ -74,7 +81,7 @@
   <section id="uf2" class="panel" hidden>
     <label for="uf2Build">Your board</label>
     <select id="uf2Build"></select>
-    <p id="uf2Note" class="dim"></p>
+    <p id="uf2Note" class="tip"></p>
     <button id="btnDownload" class="primary">Download the file</button>
     <ol id="uf2Steps"></ol>
   </section>
@@ -83,12 +90,20 @@
   <section id="runtime" class="panel">
     <p>For a board that runs MicroPython, including one you've just written above. Plug it in, click Install runtime
       and pick its port. This restarts the board.</p>
-    <p class="dim">A board that already has a flow keeps it. If the page waits, press the board's reset button.</p>
+    <p class="tip">A board that already has a flow keeps it. If the page waits, press the board's reset button, or unplug it and plug it back in.</p>
     <button id="btnRuntime" class="primary">Install runtime</button>
     <progress id="rtProgress" max="100" value="0" hidden></progress>
   </section>
 
   <p id="status" role="status"></p>
+  <dialog id="nextDialog" aria-labelledby="nextDialogTitle">
+    <h2 id="nextDialogTitle">Firmware written</h2>
+    <p id="nextDialogText"></p>
+    <div class="choices">
+      <button id="nextDialogGo" class="primary">Install runtime</button>
+      <button id="nextDialogLater">Later</button>
+    </div>
+  </dialog>
   <p id="next" class="panel" hidden></p>
 
   <p class="dim">Other boards: get MicroPython from <a href="https://micropython.org/download/" rel="noopener">micropython.org/download</a>

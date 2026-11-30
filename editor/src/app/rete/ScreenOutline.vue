@@ -233,5 +233,5 @@ const ElementRows = defineComponent({
 .outline .btns { display: flex; gap: 2px; flex: none; }
 .outline .btns button,.outline .addrow button,.target-head button { padding: 0 5px !important; margin: 0 !important; height: 20px !important; min-width: 20px; line-height: 1; font-size: 11px !important; }
 .outline .addrow { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-.outline .hint { font-size: 11px; opacity: 0.7; }
+.outline .hint { font-size: 11px; }
 </style>

@@ -436,7 +436,8 @@ function setDynamicOutputCount(count: number): void {
   margin-top: 0;
 }
 .hint {
-  color: #888;
+  /* Field help says what to enter: full colour, not grey (Mike, 2026-11-30). */
+  color: inherit;
   margin: -2px 0 8px;
 }
 </style>

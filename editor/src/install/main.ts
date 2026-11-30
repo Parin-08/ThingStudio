@@ -57,6 +57,22 @@ function showNext(text: string): void {
   next.hidden = false;
 }
 
+/** After an ESP image is written, the runtime is the step people miss: the next-step line sits at the foot of the
+ * page (Mike, 2026-11-30). So say it in a dialog whose button starts Install runtime: its click is the user gesture
+ * the port picker needs. Not for UF2 boards: the page can't see when the drag onto the drive finishes. */
+const nextDialog = el<HTMLDialogElement>("nextDialog");
+el("nextDialogLater").addEventListener("click", () => nextDialog.close());
+el("nextDialogGo").addEventListener("click", () => {
+  nextDialog.close();
+  el("runtime").scrollIntoView({ behavior: "smooth", block: "center" });
+  el<HTMLButtonElement>("btnRuntime").click();
+});
+
+function offerRuntime(text: string): void {
+  el("nextDialogText").textContent = text;
+  if (!nextDialog.open) nextDialog.showModal();
+}
+
 /** The next step with a link in it. Same tab: the board is set up, so this page's job is done. */
 function showNextLink(before: string, label: string, href: string, after: string): void {
   const a = document.createElement("a");
@@ -275,13 +291,15 @@ btnWrite.addEventListener("click", async () => {
     await closeSession();
     el("espChosen").hidden = true;
     const romUsb = isRomUsbBootloader((s.transport.device as { getInfo?(): { usbVendorId?: number; usbProductId?: number } }).getInfo?.() ?? {});
-    say(
-      romUsb
-        ? `Written: ${build.label} ${build.version}. Press the board's RESET button now. It comes back as a new port: pick that one for Install runtime.`
-        : `Written: ${build.label} ${build.version}. If the board doesn't restart by itself, press its RESET button.`,
-      "ok",
-    );
-    showNext(nextStepLine(build));
+    const written = romUsb
+      ? `Written: ${build.label} ${build.version}. Press the board's RESET button now. It comes back as a new port: pick that one for Install runtime.`
+      : `Written: ${build.label} ${build.version}. If the board doesn't restart by itself, press its RESET button.`;
+    say(written, "ok");
+    const nextLine = nextStepLine(build);
+    showNext(nextLine);
+    if (build.supplier === "thingstudio" || build.runtime === "install") {
+      offerRuntime(`${written} ThingStudio also needs its runtime on the board. Click Install runtime and pick the board's port.`);
+    }
   } finally {
     busy = false;
     btnConnect.disabled = false;

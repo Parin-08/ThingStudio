@@ -442,7 +442,7 @@ function onRowDragStart(event: DragEvent, row: PaletteRow): void {
   white-space: nowrap;
 }
 .hint {
-  color: #666;
+  color: inherit;
   font-size: 11px;
   padding: 4px 2px;
 }

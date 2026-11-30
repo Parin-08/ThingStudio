@@ -198,7 +198,9 @@
     padding: 16px; max-width: 420px; width: calc(100% - 32px); }
   dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
   dialog h2 { font-size: 14px; margin: 0 0 8px; }
-  dialog p { font-size: 12px; color: var(--dim); margin: 0 0 10px; line-height: 1.4; }
+  /* Dialog text is what to do next (power cycle, install the runtime, "permanent"): full colour, not grey. Grey read
+     as "you don't have to read this" (Mike, 2026-11-30); it stays for labels and stamps only. */
+  dialog p { font-size: 13px; color: var(--text); margin: 0 0 10px; line-height: 1.45; }
   dialog label { display: block; font-size: 12px; margin: 0 0 8px; }
   dialog label.check { display: flex; gap: 6px; align-items: center; }
   dialog input[type="text"], dialog input[type="password"] { display: block; width: 100%; box-sizing: border-box;
@@ -211,13 +213,13 @@
   /* Install firmware (2026-10-25): a form with radios, two selects, a file and a progress line. */
   dialog fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin: 0 0 10px; }
   dialog fieldset legend { font-size: 12px; color: var(--dim); padding: 0 4px; }
-  dialog .hint { color: var(--dim); font-size: 11px; }
+  dialog .hint { color: var(--text); font-size: 12px; }
   dialog select, dialog input[type="file"] { width: 100%; box-sizing: border-box; margin-top: 3px; background: var(--bg);
     color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; }
   dialog input[type="file"] { padding: 4px; font-size: 12px; }
   dialog .dialog-row { display: flex; gap: 8px; align-items: flex-end; }
   dialog .dialog-row select { flex: 1 1 auto; }
-  dialog .dialog-note { font-size: 11px; color: var(--dim); margin: 0 0 8px; min-height: 1em; }
+  dialog .dialog-note { font-size: 12px; color: var(--text); margin: 0 0 8px; min-height: 1em; }
   dialog .dialog-ok { color: var(--good); font-size: 13px; font-weight: 600; margin: 0 0 8px; min-height: 1em; }
   dialog .dialog-log { font-size: 11px; max-height: 10em; overflow: auto; background: var(--bg); border: 1px solid var(--border); padding: 4px 6px; margin: 0 0 8px; white-space: pre-wrap; }
 </style>
