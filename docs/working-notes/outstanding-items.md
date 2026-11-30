@@ -85,6 +85,18 @@ ThingStudioMarketing repo, not here.
 - **[LAUNCH-NICE]** **GoatCounter import from the web server's log.** The log has no IP addresses (live
   2026-11-18). Check what `goatcounter import -format caddy` does with no IP: it may lose unique-visitor counts.
   The marketing copy doesn't depend on it (it says "no user tracking", not "no IP addresses").
+- **[LAUNCH-NICE]** **Count boards reached, from the server log (from ThingStudioMarketing, 2026-11-30).** Today
+  the web counts stop at "editor started" (`mpy-cross.wasm` loads on start) and "past the Blink examples"
+  (`micropython-wasi.wasm`, the compile-hook interpreter; there is no simulator). Nothing shows a flow reaching a
+  board. Two parts:
+  1. Ops: add `/firmware/*` to the GoatCounter import filter. The Set up a board page fetches every image, stock
+     and ThingStudio's own, from `/firmware/<sha256>.<ext>` with `no-cache`. No code change.
+  2. Code: in the online build, serve the runtime files as static files and have Install runtime fetch them,
+     as the installed editor already does from the backend (`/api/runtime-sources`). Today they come from
+     `virtual:runtime-sources` inside the bundle (`editor/src/install/runtime.ts`), so the log never sees an
+     install. Serve with `no-cache` or `no-store`, and check the import counts 304s, or repeat installs vanish.
+     Mike, 2026-11-30: a fetch the page needs is not telemetry; one made only to be counted would be.
+  Marketing context: ThingStudioMarketing `marketing-plan.md` section 11.
 - **[LAUNCH-NICE]** **Docs site: no third-party requests (Mike, 2026-11-08: "squeaky clean").** Fonts are
   already off (`font: false`). Left: Material calls `api.github.com` on page load to show the repo's stars and
   latest release, because `repo_url` is set. Fix by overriding the `source` partial (keep the plain link, drop
@@ -466,6 +478,8 @@ ThingStudioMarketing repo, not here.
   do: start/restore values after a redeploy and a reboot, the Freenove S3 flow, `starter-ha` on a fresh board, HA and
   broker restarts, renaming the board, deleting a node, and the Phase 2 newcomer checks. Detail:
   `docs/working-notes/home-assistant/implementation-plan.md` and `continuation-briefing.md` in the same folder.
+  **2026-11-29:** Mike built a 16.0.0 C3 image from `main` and deployed `kitchen-sink-ha` to the kitchen-sink C3
+  with the built-in nodes: "it all seems to work". The checks above are still to do one by one.
 - **[P3] Discovery's `o.sw` and `dev.sw` (decision D2, a SPEC §4 change).** The message still advertises the
   bundle's version (`o.sw` = `ts_ha`'s `BUNDLE_VERSION`, "0.1.0") and leaves `dev.sw` out. Proposal: `o.sw` = the
   ThingStudio release, `dev.sw` = the device runtime version, read the way core owns. Needs Mike's wording before

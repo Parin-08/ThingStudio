@@ -8,6 +8,8 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `count-boards-reached-briefing.md` — 2026-11-30 — count firmware and runtime installs from the web server's
+  log (import filter; online build fetches the runtime as a file); no telemetry.
 - `landing-page-review-and-feedback-ask-briefing.md` — 2026-11-16 — outside review of thingstudio.net; replace the
   "Testers wanted" ask with a one-line report (copy agreed), say what the chip table means, two small fixes;
   four page suggestions parked for Mike to think about.
