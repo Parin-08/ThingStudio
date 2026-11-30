@@ -6,11 +6,10 @@
 // ignores Ctrl-C; a Pico doesn't reset on open) -> is it a ThingStudio image? -> push the boot script alone, or
 // the whole runtime precompiled to .mpy -> reset. One path, each failure named by its step.
 
-import { runtimeSources } from "virtual:runtime-sources";
 import { explainInstallFailure, type Advice } from "../app/board-diagnosis.js";
 import { isRomUsbBootloader } from "./catalogue.js";
 import { CATCH_STEP, ENTER_STEP, RawReplError, boardMachine, catchPrompt, classifyReply, installRuntime, isFrozenImage, type ClosableLink } from "../raw-repl/raw-repl.js";
-import { frozenInstall, fullInstall } from "../raw-repl/runtime-files.js";
+import { frozenInstall, fullInstall, type RuntimeSources } from "../raw-repl/runtime-files.js";
 import { openSerialLink, type SerialPortLike } from "../raw-repl/web-serial-link.js";
 import { frameLine } from "../protocol/transport.js";
 
@@ -28,13 +27,41 @@ const ASK_LISTENER_TO_STOP = (() => {
 /** How long Install runtime waits for the board to stop at a prompt (ws_relay.py's _INSTALL_CATCH_TIMEOUT_SECONDS). */
 const CATCH_TIMEOUT_MS = 60_000;
 
+/** The runtime's files, written by the build beside the pages (vite.config.ts's runtimeSources()). Fetched when an
+ * install starts, so the server log shows each one (docs/working-notes/count-boards-reached-briefing.md). */
+const RUNTIME_SOURCES_PATH = "/runtime/runtime-sources.json";
+
+/** The runtime's files, as the site has them now. Throws with a line for the user, as the install page's fetchImage
+ * does. A tab older than the site (a release went out while it was open) would stamp the board with the wrong build
+ * SHA, so it stops and asks for a reload. */
+async function fetchRuntimeSources(): Promise<RuntimeSources> {
+  let res: Response;
+  try {
+    res = await fetch(RUNTIME_SOURCES_PATH, { cache: "no-cache" });
+  } catch (err) {
+    throw new Error(`Couldn't download the runtime (${err instanceof Error ? err.message : String(err)}). Check the connection and try again.`);
+  }
+  if (!res.ok) throw new Error(`The runtime isn't on this site (HTTP ${res.status}). Please report it.`);
+  let body: RuntimeSources & { buildSha?: string | null };
+  try {
+    body = (await res.json()) as RuntimeSources & { buildSha?: string | null };
+  } catch (err) {
+    throw new Error(`The runtime file on this site is damaged (${err instanceof Error ? err.message : String(err)}). Please report it.`);
+  }
+  if (!Array.isArray(body.files)) throw new Error("The runtime file on this site has no file list. Please report it.");
+  if ((body.buildSha ?? null) !== __RUNTIME_BUILD_SHA__) {
+    throw new Error("This page is older than the site's runtime. Reload the page, then install again.");
+  }
+  return body;
+}
+
 type MpyCross = { FS: { writeFile(p: string, d: string): void; readFile(p: string): Uint8Array; unlink(p: string): void }; callMain(args: string[]): number };
 type CreateMpyCross = (opts: { print: (t: string) => void; printErr: (t: string) => void }) => Promise<MpyCross>;
 
 /** The runtime's .py files as plain bytecode (no -march: the runtime has no native code, so one set suits every
  * chip). 2026-09-25: an ESP32-C3 compiling mqtt_as at import ran its WiFi out of memory. A failure here returns
  * an empty map and the install goes ahead from source, as the installed editor does, with a line saying so. */
-async function precompile(onStatus: (text: string) => void): Promise<Map<string, Uint8Array>> {
+async function precompile(runtimeSources: RuntimeSources, onStatus: (text: string) => void): Promise<Map<string, Uint8Array>> {
   const out = new Map<string, Uint8Array>();
   try {
     const w = window as unknown as { __thingstudioCreateMpyCross?: CreateMpyCross };
@@ -111,6 +138,14 @@ export async function installRuntimeOn(
       advice: { text: "This port is the board's bootloader, still in download mode. Press the board's RESET button, then click Install runtime and pick its port again: it has a new name." },
     };
   }
+  // Before the board is touched: a runtime that can't be fetched stops the install here, named.
+  let runtimeSources: RuntimeSources;
+  try {
+    onStatus("Downloading the runtime…");
+    runtimeSources = await fetchRuntimeSources();
+  } catch (err) {
+    return { ok: false, advice: { text: err instanceof Error ? err.message : String(err) } };
+  }
   try {
     link = await catchPrompt(opener(port), Date.now() + CATCH_TIMEOUT_MS, onStatus, ASK_LISTENER_TO_STOP);
     onStatus("Board stopped. Checking what it runs…");
@@ -119,7 +154,7 @@ export async function installRuntimeOn(
     // (2026-11-18, Mike's Pico and Pico W).
     const machine = await boardMachine(link);
     onStatus(`Installing on: ${machine}…`);
-    const plan = frozen ? frozenInstall(runtimeSources) : fullInstall(runtimeSources, await precompile(onStatus), __RUNTIME_BUILD_SHA__);
+    const plan = frozen ? frozenInstall(runtimeSources) : fullInstall(runtimeSources, await precompile(runtimeSources, onStatus), __RUNTIME_BUILD_SHA__);
     const total = plan.files.reduce((sum, f) => sum + f.data.length, 0) || 1;
     let done = 0;
     await installRuntime(link, plan.files, {

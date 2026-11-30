@@ -24,11 +24,6 @@ declare module "virtual:firmware-catalogue" {
   export const mirrored: readonly string[];
 }
 
-// The runtime's files, read from device-runtime/ at build time (vite.config.ts's runtimeSources()).
-declare module "virtual:runtime-sources" {
-  export const runtimeSources: import("./raw-repl/runtime-files.js").RuntimeSources;
-}
-
 // The libraries a deploy may send, read at build time by the backend's dependencies.py (vite.config.ts's
 // flowDependencies()). Online build only.
 declare module "virtual:flow-dependencies" {

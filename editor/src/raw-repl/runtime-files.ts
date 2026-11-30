@@ -3,8 +3,9 @@
 //
 // Which files an install puts on a board and which it removes first: the browser's copy of runtime_installer.py's
 // build_file_list(), with_compiled() and install(). The sources come from device-runtime/ at build time
-// (vite.config.ts's `virtual:runtime-sources`, read from the same runtime_manifest.py the backend reads), so the
-// two installers push the same files. No I/O here.
+// (vite.config.ts's runtimeSources(), read from the same runtime_manifest.py the backend reads, served as
+// /runtime/runtime-sources.json and fetched by install/runtime.ts), so the two installers push the same files.
+// No I/O here.
 
 /** What device-runtime/runtime_manifest.py says, plus the source of each runtime file. */
 export interface RuntimeSources {
