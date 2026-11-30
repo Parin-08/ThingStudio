@@ -1,4 +1,10 @@
 {
+  "50cbae39a7cae1dc3455500868dd10b7b23df7dc11d7a9b1de9d63ee49904c5b": {
+    "image": "thingstudio-esp32-c5-16.0.0-02d11a4.bin",
+    "board": "ESP32-C5-340X",
+    "date": "2026-11-30",
+    "tested": "bench.py: install clean; HELLO 16.0.0 with all 36 libraries frozen; ble-scan-debug-c5.flow.json deployed 3x, each over the last. Memory at boot: free 156 KB, IDF 136 KB free, largest 116 KB. After the last deploy: free 126 KB, IDF 105 KB free, largest 92 KB."
+  },
   "d5b60ab9308f0d097ff2a968ec0017cc738b29ac3998b34bbbe6f012e549791e": {
     "image": "thingstudio-esp32-c5-15.1.0-e8d4804.bin",
     "board": "ESP32-C5-340X",

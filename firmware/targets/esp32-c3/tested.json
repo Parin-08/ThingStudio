@@ -16,5 +16,11 @@
     "board": "ESP32C3 module",
     "date": "2026-11-06",
     "tested": "HELLO 15.0.0, all libraries frozen; blink deployed over a running flow: MicroPython 150 KB free, ESP-IDF 148 KB (112 largest); earlier build of the same code: MQTT over a running flow, MicroPython 114 KB, ESP-IDF 36 KB (28 largest)"
+  },
+  "dd1ae177b63a4f65529e78d211ac0dc56713e2a5364d5d124484687fc856c767": {
+    "image": "thingstudio-esp32-c3-16.0.0-02d11a4.bin",
+    "board": "ESP32-C3 module board",
+    "date": "2026-11-30",
+    "tested": "bench.py: install clean; HELLO 16.0.0 with all 36 libraries frozen; ble-scan-debug-c5.flow.json deployed 3x, each over the last. Memory at boot: free 153 KB, IDF 147 KB free, largest 112 KB. After the last deploy: free 106 KB, IDF 86 KB free, largest 72 KB."
   }
 }
