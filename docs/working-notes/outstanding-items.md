@@ -115,6 +115,13 @@ ThingStudioMarketing repo, not here.
 - **[LAUNCH-NICE]** **Landing page and README rewrite: technical side.** Content comes from the
   ThingStudioMarketing repo; hosting, GoatCounter on the page, and a docs/README note saying GoatCounter is
   used and what it counts.
+- **[LAUNCH-NICE]** **Contributor files and a way in (from ThingStudioMarketing, 2026-12-01) -- done 2026-12-01.**
+  `CONTRIBUTING.md` (review pace: first reply within a couple of days, a week at most), `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.1, contact info@thingstudio.net) and `SECURITY.md` (GitHub private vulnerability
+  reporting, now enabled, plus email), linked from the README's first screen. `good first issue` on #29-#33.
+  Discussions: "First Impressions" (General) and "What are you building?" (#34, Show and tell) pinned. The
+  landing page's "Get involved" section can link here now. Open: once the hardware report form lands, point
+  CONTRIBUTING's hardware-evidence step at it.
 - **[LAUNCH-NICE]** **Speaker/tone node.** The other two in this group shipped: `neopixel` (WS2812) and the
   `adc` node were built and hardware-tested 2026-10-12.
 - **[BACKLOG]** **A state machine node, or an equivalent (Mike, 2026-11-17).** Raised by Massimo Banzi (Arduino
@@ -490,6 +497,9 @@ ThingStudioMarketing repo, not here.
 
 ## Home Assistant
 
+- **[P2] The v0.16.0 release notes don't mention HA.** They are GitHub's generated list of pull requests, and HA
+  came in by a local merge. Mike adds a Highlights section above the list in the GitHub UI, keeping the
+  `## Custom firmware images` heading that `firmware/publish.sh` writes (`home-assistant-launch-briefing.md`, item 1).
 - **[P2] The HA hardware pass, from a build of `home-assistant-core`.** The Extras bundle's plan step 1.9 was partly
   done on the kitchen-sink C3 (every entity both ways, unplugging shows unavailable, heap figures recorded). Still to
   do: start/restore values after a redeploy and a reboot, the Freenove S3 flow, `starter-ha` on a fresh board, HA and
@@ -503,7 +513,9 @@ ThingStudioMarketing repo, not here.
   the spec changes; it also answers Extras core request #25.
 - **[P4] Check a Home Assistant flow in ThingStudio Web.** The packages are in Web's palette and their hooks run in
   its WASI sandbox, but no WiFi + MQTT flow has been compiled and deployed from Web (the brief's §6). Until it has,
-  `docs/user-guide/home-assistant.md` says nothing about Web either way.
+  `docs/user-guide/home-assistant.md` says nothing about Web either way. **2026-11-30:** Mike deployed v0.16.0 to
+  web.thingstudio.net, so the HA nodes are in Web's palette; the compile-and-deploy check is still to do. The demo's
+  Examples menu now has a "Home Assistant starter" (D6), pending a `demo_request_check.py` run on a demo build.
 - **[P5] Extras' core requests about HA.** #26 (`--describe` ignores custom nodes) is moot now that the nodes are
   core. Extras' `docs/core-requests/` rows still need marking superseded; Extras is frozen, so that is Mike's call
   rather than a change from here.
