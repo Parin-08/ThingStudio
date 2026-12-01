@@ -104,6 +104,23 @@ describe("decideDeploy: specific representative cases (§5/§11 wording)", () =>
     expect(decision.reason).toContain("1.0.0");
     expect(decision.reason).toContain("2.3.4");
   });
+
+  // 2026-11-30: a ThingStudio image carries its runtime, and Install runtime writes only /main.py on it, so
+  // "Install runtime" alone was advice that couldn't work. HELLO can't tell the two kinds of board apart.
+  it("board behind: names Install runtime and, for a ThingStudio image, writing new firmware", () => {
+    const installed = decideDeploy({ major: 15, minor: 2, patch: 0 }, { major: 16, minor: 0, patch: 0 }).reason;
+    expect(installed).toContain("Install runtime");
+    expect(installed).toMatch(/ThingStudio firmware image/);
+    expect(installed).toContain("Tools → Install firmware…");
+    const online = decideDeploy({ major: 15, minor: 2, patch: 0 }, { major: 16, minor: 0, patch: 0 }, "online").reason;
+    expect(online).toContain("/setup");
+    expect(online).not.toContain("Install firmware…");
+  });
+
+  it("board ahead: asks for a newer editor", () => {
+    expect(decideDeploy({ major: 17, minor: 0, patch: 0 }, { major: 16, minor: 0, patch: 0 }, "online").reason).toMatch(/reload the page/);
+    expect(decideDeploy({ major: 17, minor: 0, patch: 0 }, { major: 16, minor: 0, patch: 0 }).reason).toMatch(/update ThingStudio/);
+  });
 });
 
 describe("formatVersion", () => {

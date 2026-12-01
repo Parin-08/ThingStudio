@@ -45,8 +45,11 @@ export function formatVersion(v: ProtocolVersion): string {
  * device: the version reported in the connected device's HELLO.
  * editorTarget: the runtime version this editor's compiler/codegen was
  * built against (i.e. what a DEPLOY from this editor assumes).
+ * where: which editor this is, so the advice names the place that writes
+ * firmware there (the online editor has the Set up a board page, the
+ * installed one Tools → Install firmware…).
  */
-export function decideDeploy(device: ProtocolVersion, editorTarget: ProtocolVersion): DeployDecision {
+export function decideDeploy(device: ProtocolVersion, editorTarget: ProtocolVersion, where: "online" | "installed" = "installed"): DeployDecision {
   if (device.major !== editorTarget.major) {
     return {
       allowed: false,
@@ -54,8 +57,8 @@ export function decideDeploy(device: ProtocolVersion, editorTarget: ProtocolVers
       reason:
         `device runtime ${formatVersion(device)} is a different major version than this editor targets ` +
         `(${formatVersion(editorTarget)}). Deploying could wipe the device's flow and persisted state ` +
-        `(design doc §5/§11), and the device may not even be able to parse this DEPLOY. Click ` +
-        `"Tools → Install runtime…" to update the board's runtime, then Connect again.`,
+        `(design doc §5/§11), and the device may not even be able to parse this DEPLOY. ` +
+        majorMismatchAdvice(device, editorTarget, where),
     };
   }
 
@@ -64,6 +67,24 @@ export function decideDeploy(device: ProtocolVersion, editorTarget: ProtocolVers
     wipeRisk: false,
     reason: `device runtime ${formatVersion(device)} is compatible with this editor (targets ${formatVersion(editorTarget)}).`,
   };
+}
+
+/** What to do about a major mismatch. HELLO doesn't say whether the runtime is built into a ThingStudio firmware
+ * image, and on such a board Install runtime writes only /main.py, so it can't change the version (2026-11-30: a
+ * 15.2.0 image under a 16.0.0 editor, with advice that didn't help). Both cases are named. A board newer than the
+ * editor needs a newer editor, not a different runtime. */
+function majorMismatchAdvice(device: ProtocolVersion, editorTarget: ProtocolVersion, where: "online" | "installed"): string {
+  if (device.major > editorTarget.major) {
+    return where === "online"
+      ? "The board's runtime is newer than this editor: reload the page to get the current editor, then Connect again."
+      : "The board's runtime is newer than this editor: update ThingStudio, or install this editor's runtime on the board with Tools → Install runtime…, then Connect again.";
+  }
+  const firmware = where === "online" ? "on the Set up a board page (/setup)" : "with Tools → Install firmware…";
+  return (
+    `On a board with stock MicroPython, click "Tools → Install runtime…" to update the runtime, then Connect again. ` +
+    `If the board runs a ThingStudio firmware image, its runtime is built into the image and Install runtime can't ` +
+    `change it: write a newer ThingStudio image, or stock MicroPython followed by Install runtime, ${firmware}.`
+  );
 }
 
 export interface BuildCheck {

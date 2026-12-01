@@ -1548,7 +1548,7 @@ const transportEvents: TransportEvents = {
       const resolved = updateActiveTarget();
       logTargetResolution(resolved);
       logLedPins(resolved);
-      const decision = decideDeploy(message.runtimeVersion, EDITOR_TARGET_VERSION);
+      const decision = decideDeploy(message.runtimeVersion, EDITOR_TARGET_VERSION, __DEMO__ ? "online" : "installed");
       logLine(`[version check] ${decision.reason}`, decision.allowed ? "ok" : "err");
       // Belt-and-braces companion check, non-blocking -- see
       // checkRuntimeBuild's own header for why this exists alongside
@@ -3567,7 +3567,7 @@ if (CAN_REACH_BOARD) {
       // See the "WebSerial connect / deploy" section header for why
       // absence is common and not itself a red flag.
       if (lastHelloVersion) {
-        const decision = decideDeploy(lastHelloVersion, EDITOR_TARGET_VERSION);
+        const decision = decideDeploy(lastHelloVersion, EDITOR_TARGET_VERSION, __DEMO__ ? "online" : "installed");
         if (!decision.allowed) {
           logLine(`[deploy blocked -- version mismatch] ${decision.reason}`, "err");
           return;
