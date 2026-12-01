@@ -9,6 +9,9 @@ programmers who are comfortable wiring a breadboard and using a terminal; it doe
 
 **User guide:** https://docs.thingstudio.net/
 
+**Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) covers building from source, the tests, and how a change gets
+in. Questions and show-and-tell go in [Discussions](https://github.com/mkarliner/ThingStudio/discussions).
+
 **ThingStudio Web:** https://web.thingstudio.net/ runs entirely in your browser, with nothing to install. In Chrome
 or Edge on a desktop it sets up a board over USB and deploys to it. **ThingStudio App**, below, is the same editor
 installed on your computer, plus the WiFi link to a board, custom nodes and the command line.
@@ -84,6 +87,7 @@ tools/           build, screenshot and license-scan scripts
 
 These files describe how ThingStudio is built and what's in progress:
 
+- `CONTRIBUTING.md`: building, testing, and how a change gets in.
 - `docs/thingstudio-design-doc.md`: the design. Read it in full before proposing architecture changes.
 - `docs/working-notes/`: planning, decisions and open items. Start with `outstanding-items.md`.
 - `docs/third-party-licenses.md`: every third-party dependency, with its license.
