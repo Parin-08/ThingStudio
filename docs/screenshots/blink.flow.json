@@ -13,7 +13,7 @@
       "id": "b1ink0onoff00002",
       "type": "thingstudio/function",
       "properties": {
-        "code": "msg['payload'] = msg['payload'] % 2\nreturn msg",
+        "code": "on = not context.get('on', False)\ncontext.set('on', on)\nmsg['payload'] = on\nreturn msg",
         "outputCount": 1
       }
     },

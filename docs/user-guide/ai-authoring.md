@@ -263,8 +263,8 @@ sample messages.
 
 | Task | File |
 | --- | --- |
-| Blink an LED | `tutorials/blink.flow.json` |
-| Read and set a GPIO pin, keep state in the node | `tutorials/two-more-blinks.flow.json` |
+| Blink an LED, keep state in the node | `tutorials/blink.flow.json` |
+| Read and set a GPIO pin | `tutorials/two-more-blinks.flow.json` |
 | Blink an LED from an HTTP request (WiFi, `http in`) | `tutorials/http-blink.flow.json` |
 | Publish to MQTT | `test-flows/basic-mqtt.flow.json` |
 | Call a web service | `test-flows/basic-http-request.flow.json` |

@@ -1,26 +1,52 @@
 # Two more blinks
 
-If you've followed the steps in [Getting started](../getting-started.md) you'll now have a board with a blinking LED. This tutorial starts from there and shows you two other methods to get the same effect. In the process you'll directly access the hardware through MicroPython and see how ThingStudio nodes and flows can keep track of past events.
+If you've followed the steps in [Getting started](../getting-started.md) you'll now have a board with a blinking LED. This tutorial starts from there and shows you two other methods to get the same effect. In the process you'll directly access the hardware through MicroPython and see how a flow can do without remembering anything.
 
 The [Blink an LED](../first-flow.md) flow contained three nodes, a **timer** → **function** → **gpio out**. We'll just be changing the function node in this tutorial.
 
-The first variant is **Read the pin, write it back**: the blink's state lives on the board, in the pin, and the
-`function` node runs your own MicroPython to reach it.
+The first variant is **Count the ticks**: the timer's message already carries a count, and the `function` node turns
+it into on and off.
 
-The second variant is **Keep the state in the node**: the state lives inside the `function` node itself, in
-`context`.
+The second variant is **Read the pin, write it back**: the blink's state lives on the board, in the pin, and the
+`function` node runs your own MicroPython to reach it.
 
 You can build this flow up yourself or start from the finished flow,
 [two-more-blinks.flow.json](https://github.com/mkarliner/ThingStudio/blob/main/tutorials/two-more-blinks.flow.json),
-in the [tutorials folder](../tutorial-flows.md#where-the-folder-is), with **File → Open…**. It carries the first of the two
+in the [tutorials folder](../tutorial-flows.md#where-the-folder-is), with **File → Open…**. It carries the second of the two
 blinks: change `15` in `machine.Pin(15)` to your LED's GPIO number.
 
 If a step misbehaves on the way, start at [Debugging & troubleshooting](../debugging.md).
 
+## Count the ticks
+
+!!! note "An important point to understand"
+
+    [Blink an LED](../first-flow.md) kept the LED's state in the function node, in `context`. Most flows don't need
+    to: a flow is stateless, each event handled on its own, without regard to what came before. In general this is a
+    good thing:
+
+    - An error shows up with the message that caused it, not in some state built over earlier operations.
+    - Recovery is doing nothing: the next message starts clean. A crashed stateful component needs its data
+      restored to an acceptable earlier version, with nothing to say which that is.
+
+    When a flow does need to remember, `context` is private to one node and `flow` is shared across the whole flow.
+    All three stores, `settings` among them, are in
+    [Context, flow and settings](../nodes/function.md#context-flow-and-settings); `settings` even survives a reboot.
+
+The **timer**'s payload is a count: 1, 2, 3, and so on. Replace the function's code with:
+
+```python
+msg['payload'] = msg['payload'] % 2
+return msg
+```
+
+Deploy. The same blink, with nothing stored in the flow: `% 2` turns the count into 1, 0, 1, 0, and **gpio out**
+turns the pin on for any payload that isn't zero. The timer keeps the count; the function only reads it.
+
 ## Read the pin, write it back
 
-Each message so far decides the LED by counting. Let the pin say where it is instead. Replace the function's code
-with this, using your LED's GPIO number in place of `PIN`:
+Counting works while the timer is the only thing switching the LED. Let the pin say where it is instead. Replace
+the function's code with this, using your LED's GPIO number in place of `PIN`:
 
 ```python
 import machine
@@ -40,40 +66,6 @@ The pin fields on gpio nodes are checked against your board at compile time, but
 `PIN` isn't a pin number your board has, the compile check passes and the error arrives when the flow runs, as a
 `[NODE_ERROR]` in the console. See [Reading a node error](../debugging.md#reading-a-node-error); **Pins…** next to
 the **Board** menu lists your board's pins.
-
-## Keep the state in the node
-
-!!! note "An important point to understand"
-
-    A flow is stateless: each event is handled on its own, without regard to what came before. In general this is
-    a good thing:
-
-    - An error shows up with the message that caused it, not in some state built over earlier operations.
-    - Recovery is doing nothing: the next message starts clean. A crashed stateful component needs its data
-      restored to an acceptable earlier version, with nothing to say which that is.
-
-    When a flow does need to remember, ThingStudio's answer is a **context** — state held between messages, either
-    private to one node (`context`) or shared across the whole flow (`flow`). This blink's LED level belongs to one
-    function node, so its private store is the one to use. All three stores, `context` and `flow` among them, are
-    in [Context, flow and settings](../nodes/function.md#context-flow-and-settings); `settings` even survives a
-    reboot.
-
-The pin held the state on the board. The other place is inside the function node itself:
-
-```python
-on = not context.get('on', False)
-context.set('on', on)
-msg['payload'] = on
-return msg
-```
-
-Deploy again: the same blink. Nothing outside the node holds the state now. `context.get('on', False)` reads this
-function node's own memory; `context.set('on', on)` writes it; the `False` is what `.get` answers when nothing is
-stored yet, which is why the first message turns the LED on.
-
-For state kept without code, the [change](../nodes/change.md) node stores a flow variable, the same store a
-`function`'s `flow.get()`/`flow.set()` reads. A `change` node can store a flow variable but can't flip it, so a toggle
-needs a function node.
 
 ## Next
 

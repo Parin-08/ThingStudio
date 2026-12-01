@@ -25,7 +25,9 @@ Don't leave out the resistor. Without it, the LED draws too much current and can
 2. Drag a **function** onto the canvas. Replace its **code** with:
 
     ```python
-    msg['payload'] = msg['payload'] % 2
+    on = not context.get('on', False)
+    context.set('on', on)
+    msg['payload'] = on
     return msg
     ```
 
@@ -53,19 +55,20 @@ The flow keeps running on the board after you unplug it from your computer and p
 
 ## How it works
 
-The **timer** sends a message every 500 ms. Its payload is a count: 1, 2, 3, and so on.
+The **timer** sends a message every 500 ms.
 
-**gpio out** turns the pin on for any payload that isn't zero. Wired straight to the timer, the LED would switch on
-and stay on.
+The **function** node remembers whether the LED is on, in `context`: the node's own store, kept between messages.
+`context.get('on', False)` reads the stored value, or `False` while nothing is stored yet. The code flips it,
+stores it with `context.set('on', on)`, and sends it on. So the payload goes `True`, `False`, `True`, and so on.
 
-The **function** node turns the count into 1, 0, 1, 0 with `% 2`. That gives on, off, on, off.
+**gpio out** turns the pin on for `True` and off for `False`.
 
 ## Next
 
 Two tutorials take the flow further:
 
-- [Two more blinks](tutorials/two-more-blinks.md) — the blink again, two more ways: the LED's state on the
-  hardware, read and written back in code, or kept in the node with `context`.
+- [Two more blinks](tutorials/two-more-blinks.md) — the blink again, two more ways, with nothing stored:
+  counting the timer's ticks, or reading the LED's pin back.
 - [A sensor display](sensor-display.md) — the next job past blinking: read a sensor and show it on a screen.
 
 ## Tell us how it went

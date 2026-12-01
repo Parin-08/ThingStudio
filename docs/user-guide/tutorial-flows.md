@@ -36,21 +36,21 @@ In the order that builds up. Each entry lists what to try changing first, and wh
 
 ### `blink.flow.json`
 
-A `timer` counts, a `function` turns the count into on and off, and `gpio out` drives the LED. Walked by
+A `timer` ticks, a `function` flips an on/off value it keeps in `context`, and `gpio out` drives the LED. Walked by
 [Blink an LED](first-flow.md).
 
 - **pin** on [gpio out](nodes/gpio-out.md): your LED's GPIO number. The file has 15.
 - **interval (ms)** on [timer](nodes/timer.md): each tick toggles the LED, so the blink rate follows.
-- The [function](nodes/function.md) node's **code**, which keeps the count's parity with `% 2`.
+- The [function](nodes/function.md) node's **code**, which stores the LED's state with `context.set`.
 
 ### `two-more-blinks.flow.json`
 
-The same blink with the state kept elsewhere. This file reads the LED's pin back with `machine.Pin` to decide the
-next level. Walked by [Two more blinks](tutorials/two-more-blinks.md), which also swaps in the `context` version.
+The same blink with nothing stored in the flow. This file reads the LED's pin back with `machine.Pin` to decide the
+next level. Walked by [Two more blinks](tutorials/two-more-blinks.md), which also counts the timer's ticks with `% 2`.
 
 - The pin number, in two places: the [gpio out](nodes/gpio-out.md) node's **pin** and the function's
   `machine.Pin(15)`. They have to agree.
-- The [function](nodes/function.md) node's **code**: replace it with the `context` version from the tutorial.
+- The [function](nodes/function.md) node's **code**: replace it with the `% 2` version from the tutorial.
 
 ### `http-blink.flow.json`
 

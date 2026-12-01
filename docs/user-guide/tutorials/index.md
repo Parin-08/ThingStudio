@@ -4,8 +4,8 @@
 starting from the flow the last one ends with. The MQTT tutorial starts a new flow, and the sensor display is a separate
 project.
 
-1. [Two more blinks](two-more-blinks.md) — the blink again, two more ways: one with the LED's state on the
-   hardware, one keeping it in the `function` node with `context`.
+1. [Two more blinks](two-more-blinks.md) — the blink again, two more ways, with nothing stored: counting the
+   timer's ticks, and reading the LED's state back from the hardware.
 2. [Web Blink](blink-from-your-network.md) — the same LED, driven by an `http in` node arriving over
    WiFi: putting the board on your network, finding it again, and what an open port on the board means.
 

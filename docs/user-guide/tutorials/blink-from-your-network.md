@@ -82,7 +82,7 @@ to take up to a second: the board's WiFi wakes on the request (see
 ## How it works
 
 The request is the only event this flow gets, and each one is handled on its own: between requests the LED holds its
-level, remembered in the `context` toggle from the last tutorial.
+level, remembered in the `context` toggle from [Blink an LED](../first-flow.md).
 
 The function has two outputs. The first carries the new state to **gpio out**. The second carries `reply` to
 [http response](../nodes/http-response.md), which answers the browser. `return [msg, reply]` routes one message to
