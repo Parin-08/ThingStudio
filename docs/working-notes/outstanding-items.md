@@ -122,6 +122,11 @@ ThingStudioMarketing repo, not here.
   Discussions: "First Impressions" (General) and "What are you building?" (#34, Show and tell) pinned. The
   landing page's "Get involved" section can link here now. Open: once the hardware report form lands, point
   CONTRIBUTING's hardware-evidence step at it.
+- **[LAUNCH-NICE]** **Pull requests from maintainers only, for now (Mike, 2026-12-01, from ThingStudioMarketing)
+  -- done 2026-12-01.** Reason: a flood of AI-generated pull requests no human has reviewed. `CONTRIBUTING.md` now
+  says raise an issue and a maintainer makes the change; the `good first issue` line is gone from it, and the
+  landing page asks for issues and Discussions posts. Open: whether the `good first issue` labels on #29-#33 stay,
+  and optionally a workflow that closes outside pull requests with a pointer to issues.
 - **[LAUNCH-NICE]** **Speaker/tone node.** The other two in this group shipped: `neopixel` (WS2812) and the
   `adc` node were built and hardware-tested 2026-10-12.
 - **[BACKLOG]** **A state machine node, or an equivalent (Mike, 2026-11-17).** Raised by Massimo Banzi (Arduino

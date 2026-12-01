@@ -1,7 +1,7 @@
 # Contributing to ThingStudio
 
-Bug reports, board reports, docs fixes and code are all welcome. This page says how to build ThingStudio, how to
-run the tests, and how a change gets in.
+Bug reports, board reports, docs fixes and ideas are all welcome, as issues. This page says how to build
+ThingStudio, how to run the tests, and how a change gets in.
 
 ## Build from source
 
@@ -36,17 +36,19 @@ Some changes need more:
 
 ## How a change gets in
 
-1. **Open an issue first**, before writing code. Say what you want to change and why. A typo or a broken link can
-   go straight to a pull request.
-2. **Say if you used AI.** AI-assisted contributions are welcome; say which tool and how you used it in the issue
-   or pull request. The project rules in `AGENTS.md` and `CLAUDE.md` apply to people and AI agents alike.
+Pull requests are open to maintainers only, for now. Projects like this one are getting a flood of AI-generated
+pull requests that nobody has reviewed, and one maintainer can't keep up. Raise an issue instead, and a maintainer
+makes the change.
+
+1. **Open an issue.** Say what you want to change and why. That includes a typo or a broken link.
+2. **Say if you used AI.** AI-assisted reports are welcome; say which tool and how you used it. The project rules
+   in `AGENTS.md` and `CLAUDE.md` apply to people and AI agents alike.
 3. **Show it working on hardware.** A new node or board definition needs evidence from a real board: the board
    and chip, the MicroPython version, the flow you ran, and what happened (console output, a photo or a short
-   video).
-4. **Keep the pull request to one change**, with tests where the code has them, and the user guide updated if
-   users will see the difference.
+   video). Attach the definition or node to the issue.
+4. **Keep an issue to one change.**
 
-Before you start, read the parts of the repo your change touches:
+Before you suggest a change, read the parts of the repo it touches:
 
 - `docs/thingstudio-design-doc.md`: the design. Read it before proposing an architecture change.
 - `AGENTS.md`: the project rules.
@@ -58,17 +60,14 @@ New dependencies (npm, PyPI, GitHub Actions, vendored files) need agreement in t
 
 ## Review
 
-ThingStudio has one maintainer, Mike Karliner. Expect a first reply to an issue or pull request within a couple of
-days, and within a week at most. Review checks that the change fits the design and the project rules, that the
-tests pass, and that hardware changes have been seen working on a board. A pull request that skipped the issue may
-be asked to start one.
+ThingStudio has one maintainer, Mike Karliner. Expect a first reply to an issue within a couple of days, and within
+a week at most. A change goes in when it fits the design and the project rules, the tests pass, and hardware
+changes have been seen working on a board.
 
 ## Other ways to help
 
 - [Discussions](https://github.com/mkarliner/ThingStudio/discussions): questions, what you're building, and
   onboarding reports from a blank board.
-- Issues labelled [good first issue](https://github.com/mkarliner/ThingStudio/labels/good%20first%20issue) are
-  small and self-contained.
 
 ## Conduct and security
 
