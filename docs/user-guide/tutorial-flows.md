@@ -75,6 +75,34 @@ by [Blink from anywhere](tutorials/blink-from-anywhere.md).
 - **host** and **port** in the broker form, to use a broker on your own network.
 - The [function](nodes/function.md) node's **code**, which decides which messages count as on.
 
+### `blink-pico-w.flow.json`
+
+The blink for a Pico W or Pico 2 W. Their LED is on the WiFi chip, not a GPIO pin, so `gpio out` can't reach it: a
+second `function` node drives it with `machine.Pin('LED')`. Walked by [Blink an LED](first-flow.md), with that one
+change.
+
+- **interval (ms)** on [timer](nodes/timer.md).
+
+### `starter-ha.flow.json`
+
+A board in Home Assistant, with nothing wired to it. **ha device** puts the board in Home Assistant over MQTT. A
+`timer` feeds four `function` nodes that report the uptime, free memory, chip temperature and WiFi signal to four
+**ha sensor** nodes. An **ha switch** called **LED** drives the board's LED through `gpio out`, and an **ha button**
+prints to `debug`. It needs a WiFi network, an MQTT broker and Home Assistant's MQTT integration. Walked by
+[Home Assistant](home-assistant.md#the-starter-flow).
+
+- **pin** on [gpio out](nodes/gpio-out.md), set to the board's LED. The file has 15.
+- The **WiFi** and **MQTT Broker** fields on [ha device](nodes/ha-device.md), empty in the file: pick or make your
+  own.
+- **device name** on [ha device](nodes/ha-device.md), the name Home Assistant shows.
+- **interval (ms)** on [timer](nodes/timer.md): how often the sensors report. The file has 30000.
+
+### `starter-ha-pico-w.flow.json`
+
+The same flow for a Pico W or Pico 2 W, with a `function` node in place of `gpio out` to drive the LED on the WiFi
+chip. Walked by [Home Assistant](home-assistant.md#the-starter-flow). Change the same things as in
+`starter-ha.flow.json`, apart from the pin.
+
 The repository's `test-flows/` folder holds more flows, written for trying one node at a time on a board. They aren't
 installed.
 

@@ -36,7 +36,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | Raspberry Pi Pico 2 | RP2350 | Yes |
 | LOLIN S2 Mini | ESP32-S2 | Yes |
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
-| [Kitchen sink](kitchen-sink-board.md) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton and neopixel nodes |
+| [Kitchen sink](kitchen-sink-board.md) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](home-assistant.md) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |

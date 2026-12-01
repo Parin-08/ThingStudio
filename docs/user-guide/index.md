@@ -33,12 +33,13 @@ ThingStudio is designed to be private, and as open and hackable as possible:
   build on it, including in commercial products.
 
 !!! tip "Already know the background?"
-    If you know Node-RED, MicroPython or Arduino, read what's different for you, or go straight to
+    If you know Node-RED, MicroPython, Arduino or ESPHome, read what's different for you, or go straight to
     [Getting started](getting-started.md).
 
     - [Node-RED](coming-from/node-red.md)
     - [MicroPython](coming-from/micropython.md)
     - [Arduino and C](coming-from/arduino.md)
+    - [Home Assistant and ESPHome](coming-from/home-assistant.md)
 
 ## Who ThingStudio is for, and who it isn't
 

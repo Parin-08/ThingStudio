@@ -13,7 +13,8 @@ Many boards have an LED wired to a GPIO pin. When you connect a board, the conso
 check its documentation.
 
 The Pico W and Pico 2 W LEDs are wired through the WiFi chip, not a GPIO pin, so `gpio out` can't reach them. On
-those boards, or any board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
+those boards, `tutorials/blink-pico-w.flow.json` blinks the board's own LED with a function node instead. On any
+board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
 longer leg goes towards the GPIO pin.
 
 Don't leave out the resistor. Without it, the LED draws too much current and can damage the board.

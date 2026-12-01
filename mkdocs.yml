@@ -67,6 +67,7 @@ nav:
       - Node-RED: coming-from/node-red.md
       - MicroPython: coming-from/micropython.md
       - Arduino and C: coming-from/arduino.md
+      - Home Assistant and ESPHome: coming-from/home-assistant.md
   - Getting started:
       - Use it in your browser: in-your-browser.md
       - 1. Install ThingStudio: getting-started.md

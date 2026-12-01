@@ -21,6 +21,8 @@ From a new board to a blinking LED in six steps, then one more:
 
 When something doesn't work, [Debugging](debugging.md) and the [FAQ](faq.md) go by what you see on screen.
 
+To put a board in Home Assistant, take steps 1 to 5, then follow [Home Assistant](home-assistant.md).
+
 You need a board with one of the processors in [Supported hardware](supported-hardware.md), and a USB cable that
 carries data, not only power. Installing uses a terminal, or PowerShell on Windows.
 

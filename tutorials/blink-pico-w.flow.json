@@ -1,0 +1,80 @@
+{
+  "formatVersion": 1,
+  "flowName": "blink-pico-w",
+  "nodes": [
+    {
+      "id": "b1ink0timer00001",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 500
+      }
+    },
+    {
+      "id": "b1ink0onoff00002",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "msg['payload'] = msg['payload'] % 2\nreturn msg",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "b1inkWled0000003",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import machine\nmachine.Pin('LED', machine.Pin.OUT).value(1 if msg['payload'] else 0)\n",
+        "outputCount": 1,
+        "label": "Pico W LED"
+      }
+    },
+    {
+      "id": "b1inkWnote000004",
+      "type": "thingstudio/comment",
+      "properties": {
+        "text": "The Pico W's LED is on its WiFi chip, so a function node drives it with machine.Pin('LED') instead of gpio out.",
+        "width": 30,
+        "lines": 4
+      }
+    }
+  ],
+  "edges": [
+    [
+      "b1ink0timer00001",
+      0,
+      "b1ink0onoff00002",
+      0
+    ],
+    [
+      "b1ink0onoff00002",
+      0,
+      "b1inkWled0000003",
+      0
+    ]
+  ],
+  "layout": {
+    "b1ink0timer00001": {
+      "pos": [
+        80,
+        200
+      ]
+    },
+    "b1ink0onoff00002": {
+      "pos": [
+        320,
+        200
+      ]
+    },
+    "b1inkWled0000003": {
+      "pos": [
+        560,
+        200
+      ]
+    },
+    "b1inkWnote000004": {
+      "pos": [
+        520,
+        260
+      ]
+    }
+  },
+  "configs": []
+}

@@ -11,6 +11,7 @@ import blink from "../../../tutorials/blink.flow.json?raw";
 import twoMoreBlinks from "../../../tutorials/two-more-blinks.flow.json?raw";
 import httpBlink from "../../../tutorials/http-blink.flow.json?raw";
 import blinkFromAnywhere from "../../../tutorials/blink-from-anywhere.flow.json?raw";
+import starterHa from "../../../tutorials/starter-ha.flow.json?raw";
 import sensorDashboard from "../../../test-flows/gui-headliner-sensor-freenove-s3-4in.flow.json?raw";
 
 export interface DemoExample {
@@ -27,5 +28,6 @@ export const DEMO_EXAMPLES: readonly DemoExample[] = [
   { label: "Two more blinks", text: twoMoreBlinks },
   { label: "Web Blink: an LED from your browser", text: httpBlink },
   { label: "Blink from anywhere (MQTT)", text: blinkFromAnywhere },
+  { label: "Home Assistant starter", text: starterHa },
   { label: "Sensor dashboard on a touchscreen", text: sensorDashboard, board: "board:freenove-s3-4in" },
 ];

@@ -1,0 +1,371 @@
+{
+  "formatVersion": 1,
+  "flowName": "starter-ha-pico-w",
+  "nodes": [
+    {
+      "id": "hadev",
+      "type": "thingstudio/ha_device",
+      "properties": {
+        "deviceName": "",
+        "area": "",
+        "prefix": "homeassistant",
+        "brokerConfigId": "ef01cb90-dda3-4708-86a0-c7d52db02539",
+        "wifiConfigId": "1b1ff863-cb83-4567-af04-4d720eee028b"
+      }
+    },
+    {
+      "id": "hadbg",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    },
+    {
+      "id": "tick",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 30000
+      }
+    },
+    {
+      "id": "upfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import time\nmsg['payload'] = time.ticks_ms() // 1000\nreturn msg\n",
+        "outputCount": 1,
+        "label": "uptime"
+      }
+    },
+    {
+      "id": "haup",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Uptime",
+        "deviceClass": "duration",
+        "unit": "s",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "memfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import gc\ngc.collect()\nmsg['payload'] = gc.mem_free() // 1024\nreturn msg\n",
+        "outputCount": 1,
+        "label": "free memory"
+      }
+    },
+    {
+      "id": "hamem",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Free memory",
+        "deviceClass": "none",
+        "unit": "KB",
+        "stateClass": "measurement",
+        "icon": "mdi:memory"
+      }
+    },
+    {
+      "id": "hahello",
+      "type": "thingstudio/ha_button",
+      "properties": {
+        "name": "Hello"
+      }
+    },
+    {
+      "id": "hellodbg",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    },
+    {
+      "id": "tempfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import sys\nif sys.platform == 'rp2':\n    import machine\n    volts = machine.ADC(4).read_u16() * 3.3 / 65535\n    msg['payload'] = round(27 - (volts - 0.706) / 0.001721, 1)\n    return msg\nimport esp32\nif not hasattr(esp32, 'mcu_temperature'):\n    return None\nmsg['payload'] = round(esp32.mcu_temperature(), 1)\nreturn msg\n",
+        "outputCount": 1,
+        "label": "chip temperature"
+      }
+    },
+    {
+      "id": "hatemp",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Chip temperature",
+        "deviceClass": "temperature",
+        "unit": "°C",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "rssifn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import network\ntry:\n    msg['payload'] = network.WLAN(network.STA_IF).status('rssi')\nexcept OSError:\n    return None\nreturn msg\n",
+        "outputCount": 1,
+        "label": "WiFi signal"
+      }
+    },
+    {
+      "id": "harssi",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "WiFi signal",
+        "deviceClass": "signal_strength",
+        "unit": "dBm",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "haled",
+      "type": "thingstudio/ha_switch",
+      "properties": {
+        "name": "LED",
+        "deviceClass": "none",
+        "onStart": "off"
+      }
+    },
+    {
+      "id": "ledfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import machine\nmachine.Pin('LED', machine.Pin.OUT).value(1 if msg['payload'] else 0)\n",
+        "outputCount": 1,
+        "label": "Pico W LED"
+      }
+    },
+    {
+      "id": "lednote",
+      "type": "thingstudio/comment",
+      "properties": {
+        "text": "The Pico W's LED is on its WiFi chip, so a function node drives it with machine.Pin('LED') instead of gpio out.",
+        "width": 30,
+        "lines": 4
+      }
+    }
+  ],
+  "edges": [
+    [
+      "hadev",
+      0,
+      "hadbg",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "upfn",
+      0
+    ],
+    [
+      "upfn",
+      0,
+      "haup",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "memfn",
+      0
+    ],
+    [
+      "memfn",
+      0,
+      "hamem",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "tempfn",
+      0
+    ],
+    [
+      "tempfn",
+      0,
+      "hatemp",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "rssifn",
+      0
+    ],
+    [
+      "rssifn",
+      0,
+      "harssi",
+      0
+    ],
+    [
+      "haled",
+      0,
+      "ledfn",
+      0
+    ],
+    [
+      "hahello",
+      0,
+      "hellodbg",
+      0
+    ]
+  ],
+  "layout": {
+    "hadev": {
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hadbg": {
+      "pos": [
+        320,
+        80
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "tick": {
+      "pos": [
+        80,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "upfn": {
+      "pos": [
+        320,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "haup": {
+      "pos": [
+        540,
+        180
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "memfn": {
+      "pos": [
+        320,
+        250
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hamem": {
+      "pos": [
+        540,
+        250
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "tempfn": {
+      "pos": [
+        320,
+        320
+      ]
+    },
+    "hatemp": {
+      "pos": [
+        540,
+        320
+      ]
+    },
+    "rssifn": {
+      "pos": [
+        320,
+        390
+      ]
+    },
+    "harssi": {
+      "pos": [
+        540,
+        390
+      ]
+    },
+    "haled": {
+      "pos": [
+        80,
+        490
+      ]
+    },
+    "ledfn": {
+      "pos": [
+        320,
+        490
+      ]
+    },
+    "lednote": {
+      "pos": [
+        540,
+        470
+      ]
+    },
+    "hahello": {
+      "pos": [
+        80,
+        590
+      ],
+      "size": [
+        130,
+        34
+      ]
+    },
+    "hellodbg": {
+      "pos": [
+        320,
+        590
+      ],
+      "size": [
+        130,
+        34
+      ]
+    }
+  },
+  "configs": [
+    {
+      "id": "1b1ff863-cb83-4567-af04-4d720eee028b",
+      "type": "thingstudio/config/wifi",
+      "properties": {
+        "credentialName": "",
+        "security": "password"
+      }
+    },
+    {
+      "id": "ef01cb90-dda3-4708-86a0-c7d52db02539",
+      "type": "thingstudio/config/mqtt-broker",
+      "properties": {
+        "credentialName": ""
+      }
+    }
+  ]
+}

@@ -68,31 +68,6 @@
       }
     },
     {
-      "id": "hatest",
-      "type": "thingstudio/ha_switch",
-      "properties": {
-        "name": "Test switch",
-        "deviceClass": "none",
-        "onStart": "off"
-      }
-    },
-    {
-      "id": "testfn",
-      "type": "thingstudio/function",
-      "properties": {
-        "code": "return msg\n",
-        "outputCount": 1,
-        "label": "report it back"
-      }
-    },
-    {
-      "id": "testdbg",
-      "type": "thingstudio/debug",
-      "properties": {
-        "fullMessage": false
-      }
-    },
-    {
       "id": "hahello",
       "type": "thingstudio/ha_button",
       "properties": {
@@ -104,6 +79,71 @@
       "type": "thingstudio/debug",
       "properties": {
         "fullMessage": false
+      }
+    },
+    {
+      "id": "tempfn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import sys\nif sys.platform == 'rp2':\n    import machine\n    volts = machine.ADC(4).read_u16() * 3.3 / 65535\n    msg['payload'] = round(27 - (volts - 0.706) / 0.001721, 1)\n    return msg\nimport esp32\nif not hasattr(esp32, 'mcu_temperature'):\n    return None\nmsg['payload'] = round(esp32.mcu_temperature(), 1)\nreturn msg\n",
+        "outputCount": 1,
+        "label": "chip temperature"
+      }
+    },
+    {
+      "id": "hatemp",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "Chip temperature",
+        "deviceClass": "temperature",
+        "unit": "°C",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "rssifn",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "import network\ntry:\n    msg['payload'] = network.WLAN(network.STA_IF).status('rssi')\nexcept OSError:\n    return None\nreturn msg\n",
+        "outputCount": 1,
+        "label": "WiFi signal"
+      }
+    },
+    {
+      "id": "harssi",
+      "type": "thingstudio/ha_sensor",
+      "properties": {
+        "name": "WiFi signal",
+        "deviceClass": "signal_strength",
+        "unit": "dBm",
+        "stateClass": "measurement",
+        "icon": ""
+      }
+    },
+    {
+      "id": "haled",
+      "type": "thingstudio/ha_switch",
+      "properties": {
+        "name": "LED",
+        "deviceClass": "none",
+        "onStart": "off"
+      }
+    },
+    {
+      "id": "ledout",
+      "type": "thingstudio/gpio_out",
+      "properties": {
+        "pin": 15
+      }
+    },
+    {
+      "id": "lednote",
+      "type": "thingstudio/comment",
+      "properties": {
+        "text": "Set pin on gpio out to your board's LED. After Connect, the console names its LED pins. On a Pico W, open starter-ha-pico-w instead.",
+        "width": 30,
+        "lines": 4
       }
     }
   ],
@@ -139,15 +179,33 @@
       0
     ],
     [
-      "hatest",
+      "tick",
       0,
-      "testfn",
+      "tempfn",
       0
     ],
     [
-      "testfn",
+      "tempfn",
       0,
-      "testdbg",
+      "hatemp",
+      0
+    ],
+    [
+      "tick",
+      0,
+      "rssifn",
+      0
+    ],
+    [
+      "rssifn",
+      0,
+      "harssi",
+      0
+    ],
+    [
+      "haled",
+      0,
+      "ledout",
       0
     ],
     [
@@ -228,40 +286,52 @@
         34
       ]
     },
-    "hatest": {
-      "pos": [
-        80,
-        350
-      ],
-      "size": [
-        130,
-        34
-      ]
-    },
-    "testfn": {
+    "tempfn": {
       "pos": [
         320,
-        350
-      ],
-      "size": [
-        130,
-        34
+        320
       ]
     },
-    "testdbg": {
+    "hatemp": {
       "pos": [
         540,
-        350
-      ],
-      "size": [
-        130,
-        34
+        320
+      ]
+    },
+    "rssifn": {
+      "pos": [
+        320,
+        390
+      ]
+    },
+    "harssi": {
+      "pos": [
+        540,
+        390
+      ]
+    },
+    "haled": {
+      "pos": [
+        80,
+        490
+      ]
+    },
+    "ledout": {
+      "pos": [
+        320,
+        490
+      ]
+    },
+    "lednote": {
+      "pos": [
+        540,
+        470
       ]
     },
     "hahello": {
       "pos": [
         80,
-        450
+        590
       ],
       "size": [
         130,
@@ -271,7 +341,7 @@
     "hellodbg": {
       "pos": [
         320,
-        450
+        590
       ],
       "size": [
         130,
@@ -284,7 +354,7 @@
       "id": "1b1ff863-cb83-4567-af04-4d720eee028b",
       "type": "thingstudio/config/wifi",
       "properties": {
-        "credentialName": "home-wifi",
+        "credentialName": "",
         "security": "password"
       }
     },
@@ -292,7 +362,7 @@
       "id": "ef01cb90-dda3-4708-86a0-c7d52db02539",
       "type": "thingstudio/config/mqtt-broker",
       "properties": {
-        "credentialName": "home-assistant-mqtt"
+        "credentialName": ""
       }
     }
   ]

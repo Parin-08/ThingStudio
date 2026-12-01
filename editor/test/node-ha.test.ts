@@ -369,8 +369,8 @@ describe("the example flows", () => {
   const cases: [string, string, string][] = [
     ["test-flows/kitchen-sink-ha.flow.json", "board:kitchen-sink-c3", "the kitchen-sink rig"],
     ["test-flows/freenove-s3-ha.flow.json", "board:freenove-s3-4in", "the Freenove S3 rig"],
-    ["tutorials/starter-ha.flow.json", "processor:esp32", "the starter, on a classic ESP32"],
-    ["tutorials/starter-ha.flow.json", "board:pico-w", "the starter, on a Pico W"],
+    ["tutorials/starter-ha.flow.json", "board:lolin-s2-mini", "the starter, on a LOLIN S2 Mini (its LED is GPIO 15)"],
+    ["tutorials/starter-ha-pico-w.flow.json", "board:pico-w", "the Pico W starter"],
   ];
 
   for (const [rel, board, name] of cases) {

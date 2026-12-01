@@ -30,4 +30,13 @@ Status: decision, started 2026-11-29. Earlier history lives in ThingStudioExtras
 - **2026-11-29 — Merged to `main` (`02d11a41`), before the node parity close-out (D8 settled by the order of
   events).** The seven HA packages are TS core packages like the rest; P2 of `node-parity-close-out-scoping.md` moves
   them to files with every other core package, and its P1 hook library retires the `ts_ha.py` text splitter. Release
-  gated on the 16.0.0 custom images (`outstanding-items.md`, P1). Still open: D2, D6, the hardware pass, Web.
+  gated on the 16.0.0 custom images (`outstanding-items.md`, P1). Still open: D2, D6, the hardware pass, Web. (D6
+  settled 2026-11-30, below.)
+- **2026-11-30 — D6 settled (Mike): the online demo offers a "Home Assistant starter".** `tutorials/starter-ha.flow.json`
+  is in `editor/src/app/demo-examples.ts`, after "Blink from anywhere (MQTT)". It stays only if it compiles in
+  `tools/demo_request_check.py` with no credentials saved; the demo shows the flow and its Python, not a working
+  board.
+- **2026-11-30 — Shipped flows name no credentials (Mike).** `starter-ha` and `starter-ha-pico-w` leave
+  `credentialName` empty on both config nodes, like the other tutorials. Invented names (`home-wifi`,
+  `home-assistant-mqtt`) read as if something already existed and confuse a newcomer. Board rigs in `test-flows/`
+  keep Mike's own names.

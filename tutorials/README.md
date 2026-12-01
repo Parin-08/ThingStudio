@@ -13,8 +13,12 @@ one shows and what to change first.
 - `blink-from-anywhere.flow.json` — the same LED through an MQTT broker: publish from the board, subscribe to switch
   it. The topics start `thingstudio/change-this-number/`; replace the number first, since the broker is public. Walked
   by [Blink from anywhere](https://docs.thingstudio.net/tutorials/blink-from-anywhere/).
-- `starter-ha.flow.json` — the board as a Home Assistant device: uptime, free memory, a test switch and a button, with
-  no extra parts. Walked by [Home Assistant](https://docs.thingstudio.net/home-assistant/).
+- `blink-pico-w.flow.json` — the blink for a Pico W or Pico 2 W, whose LED is on the WiFi chip: a function node
+  drives it in place of gpio out.
+- `starter-ha.flow.json` — the board as a Home Assistant device: uptime, free memory, chip temperature, WiFi signal,
+  a switch for the board's LED and a button, with no extra parts. Walked by
+  [Home Assistant](https://docs.thingstudio.net/home-assistant/).
+- `starter-ha-pico-w.flow.json` — the same for a Pico W or Pico 2 W.
 
 Thingstudio ships this folder with every release, so an install carries these flows beside it. Only tutorial flows
 belong here. Flows for hands-on node checks live in `test-flows/`, which stays in the repository.
